@@ -199,6 +199,10 @@ public class CouncilScreen extends Screen {
         slp.setMargins(0, Ui.dp(12), 0, 0);
         card.addView(startBtn, slp);
 
+        LinearLayout banner = buildMeetingBanner(a);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.setMargins(0, 0, 0, Ui.dp(12));
+        contentBox.addView(banner, 0, blp);
         contentBox.addView(card, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         timelineBox = Ui.vbox(a);
@@ -444,6 +448,31 @@ public class CouncilScreen extends Screen {
         scroll.post(new Runnable() {
             @Override public void run() { scroll.fullScroll(View.FOCUS_DOWN); }
         });
+    }
+
+    private LinearLayout buildMeetingBanner(final MainActivity a) {
+        LinearLayout b = Ui.vbox(a);
+        b.setBackground(Ui.gradRipple(0xFF0EA5E9, 0xFF7C3AED, 20));
+        b.setPadding(Ui.dp(16), Ui.dp(14), Ui.dp(16), Ui.dp(14));
+        b.setElevation(Ui.dp(6));
+        b.setClickable(true);
+        Ui.bouncy(b, 0.97f);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                a.startActivity(new android.content.Intent(a, MeetingActivity.class));
+            }
+        });
+        LinearLayout row = Ui.hbox(a);
+        LinearLayout col = Ui.vbox(a);
+        col.setLayoutParams(Ui.lpw1());
+        TextView t = Ui.tv(a, "💬 进入会议 · 实时群聊模式", 16, Color.WHITE, true);
+        TextView s = Ui.tv(a, "点选模型拉进群，你随时插话催进度、喊它马上做 APK", 11.5f, 0xE6FFFFFF, false);
+        col.addView(t); col.addView(s);
+        TextView arrow = Ui.tv(a, "进入 ›", 15, Color.WHITE, true);
+        arrow.setPadding(Ui.dp(8), 0, 0, 0);
+        row.addView(col); row.addView(arrow);
+        b.addView(row);
+        return b;
     }
 
     @Override

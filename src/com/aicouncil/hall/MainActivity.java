@@ -87,6 +87,32 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
         selectTab(savedInstanceState != null ? savedInstanceState.getInt("tab", 0) : 0);
+        handleExternalIntent(getIntent());
+    }
+
+    public static Config getSharedConfig(Config fallback) {
+        return sConfig != null ? sConfig : fallback;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleExternalIntent(intent);
+    }
+
+    private void handleExternalIntent(Intent intent) {
+        if (intent == null) return;
+        final String installPid = intent.getStringExtra("install_pid");
+        final String installRel = intent.getStringExtra("install_rel");
+        final String openPid = intent.getStringExtra("open_pid");
+        if (installPid != null && installRel != null && !installPid.isEmpty()) {
+            intent.removeExtra("install_pid"); intent.removeExtra("install_rel");
+            ui.post(new Runnable() { @Override public void run() { installApk(installPid, installRel); } });
+        } else if (openPid != null && !openPid.isEmpty()) {
+            intent.removeExtra("open_pid");
+            ui.post(new Runnable() { @Override public void run() { openFilesTab(openPid); } });
+        }
     }
 
     public void switchTab(int idx) { selectTab(idx); }
