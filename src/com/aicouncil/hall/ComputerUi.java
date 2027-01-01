@@ -38,7 +38,7 @@ public class ComputerUi {
 
     public static void renderSection(final MainActivity act, LinearLayout parent, final Runnable onChange) {
         final LinearLayout card = Ui.card(act);
-        card.setBackground(Ui.round(Ui.CARD, 20, Ui.alpha(0xFF06B6D4, 110), 1));
+        card.setBackground(Ui.round(Ui.CARD, 12, Ui.alpha(Ui.ACCENT, 90), 1));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, Ui.dp(12), 0, 0);
         card.setLayoutParams(lp);
@@ -46,7 +46,7 @@ public class ComputerUi {
         LinearLayout head = Ui.hbox(act);
         TextView badge = Ui.tv(act, "PC", 12, Color.WHITE, true);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(Ui.gradRipple(0xFF06B6D4, 0xFF2563EB, 11));
+        badge.setBackground(Ui.gradRipple(Ui.BTN_P_C1, Ui.BTN_P_C2, 8)); badge.setTextColor(Ui.ON_ACCENT);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Ui.dp(32), Ui.dp(32));
         blp.setMargins(0, 0, Ui.dp(10), 0);
         head.addView(badge, blp);
@@ -72,7 +72,7 @@ public class ComputerUi {
         LinearLayout btnRow = Ui.hbox(act);
         final TextView scanBtn = Ui.gradBtn(act, "📡 自动搜索电脑");
         scanBtn.setTextSize(14f);
-        scanBtn.setBackground(Ui.gradRipple(0xFF06B6D4, 0xFF2563EB, 14));
+        scanBtn.setBackground(Ui.keyBg()); scanBtn.setTextColor(Ui.ON_ACCENT);
         scanBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openScanDialog(act, onChange); }
         });
@@ -224,7 +224,7 @@ public class ComputerUi {
 
         LinearLayout statusRow = Ui.hbox(act);
         statusRow.setPadding(0, Ui.dp(8), 0, Ui.dp(4));
-        final TextView pulseDot = Ui.tv(act, "●", 13, 0xFF06B6D4, false);
+        final TextView pulseDot = Ui.tv(act, "●", 13, Ui.ACCENT, false);
         pulseDot.setPadding(0, 0, Ui.dp(7), 0);
         statusRow.addView(pulseDot);
         final TextView statusTv = Ui.tv(act, "正在搜索电脑上的 Ollama / LM Studio…", 12, Ui.SUB, false);
@@ -234,7 +234,7 @@ public class ComputerUi {
 
         final ProgressBar bar = new ProgressBar(act, null, android.R.attr.progressBarStyleHorizontal);
         bar.setIndeterminate(true);
-        bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xFF06B6D4));
+        bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(4));
         barLp.setMargins(0, Ui.dp(2), 0, Ui.dp(8));
         box.addView(bar, barLp);
@@ -263,7 +263,7 @@ public class ComputerUi {
         final TextView addAllBtn = Ui.gradBtn(act, "把搜到的全部加进来");
         addAllBtn.setTextSize(13.5f);
         addAllBtn.setPadding(Ui.dp(10), Ui.dp(10), Ui.dp(10), Ui.dp(10));
-        addAllBtn.setBackground(Ui.gradRipple(0xFF06B6D4, 0xFF2563EB, 14));
+        addAllBtn.setBackground(Ui.keyBg()); addAllBtn.setTextColor(Ui.ON_ACCENT);
         TextView helpBtn = Ui.ghostBtn(act, "连不上？看教程");
         helpBtn.setTextSize(12.5f);
         helpBtn.setPadding(Ui.dp(10), Ui.dp(10), Ui.dp(10), Ui.dp(10));
@@ -288,7 +288,7 @@ public class ComputerUi {
                 addBtns.clear();
                 bar.setVisibility(View.VISIBLE);
                 Ui.pulse(pulseDot, true);
-                pulseDot.setTextColor(0xFF06B6D4);
+                pulseDot.setTextColor(Ui.ACCENT);
                 statusTv.setText("正在扫描局域网（192.168.* / 10.* 网段的 11434 与 1234 端口）…");
                 List<String> subnets = ComputerHub.localSubnets(act);
                 if (subnets.isEmpty() && (directIpEt.getText().toString().trim().isEmpty())) {
@@ -416,7 +416,7 @@ public class ComputerUi {
                                   Map<String, PcInfo> foundMap, Map<String, TextView> addBtns, final Runnable onChange) {
         foundMap.put(info.id(), info);
         final LinearLayout pcCard = Ui.vbox(act);
-        pcCard.setBackground(Ui.round(Ui.CARD2, 14, Ui.alpha(0xFF06B6D4, 90), 1));
+        pcCard.setBackground(Ui.round(Ui.CARD2, 10, Ui.alpha(Ui.ACCENT, 110), 1));
         pcCard.setPadding(Ui.dp(11), Ui.dp(10), Ui.dp(11), Ui.dp(10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, Ui.dp(8));

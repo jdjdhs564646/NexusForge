@@ -28,7 +28,7 @@ public class FxViews {
         private final P[] ps = new P[80];
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private long startTime;
-        private final int[] palette = {0xFFFFD166, 0xFF06D6A0, 0xFF4CC9F0, 0xFFF72585, 0xFF8B5CF6, 0xFFFF7B54, 0xFF3B82F6};
+        private final int[] palette = {0xFFB6E018, 0xFF63C795, 0xFF3FC5E8, 0xFFE8A33D, 0xFFD7F470, 0xFFFF8A4C, 0xFF2FD3C5};
 
         public ConfettiView(Context c) {
             super(c);

@@ -387,7 +387,7 @@ public class FilesScreen extends Screen {
         switch (ext) {
             case "md": case "markdown": case "txt": case "doc": case "docx": return 0xFF3B82F6;
             case "html": case "htm": case "css": case "js": case "ts": case "py": case "java": case "kt":
-            case "json": case "sh": case "sql": case "yml": case "yaml": case "xml": return 0xFF8B5CF6;
+            case "json": case "sh": case "sql": case "yml": case "yaml": case "xml": return 0xFFB57BD8;
             case "csv": case "xls": case "xlsx": return 0xFF10B981;
             case "svg": case "png": case "jpg": case "jpeg": case "webp": return 0xFFF59E0B;
             default: return 0xFF64748B;

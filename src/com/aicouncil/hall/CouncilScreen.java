@@ -63,17 +63,23 @@ public class CouncilScreen extends Screen {
 
         // ---------- 顶栏 ----------
         LinearLayout header = Ui.hbox(a);
-        header.setPadding(Ui.dp(18), Ui.dp(12), Ui.dp(18), Ui.dp(6));
+        header.setPadding(Ui.dp(18), Ui.dp(12), Ui.dp(18), Ui.dp(10));
         LinearLayout titleCol = Ui.vbox(a);
         titleCol.setLayoutParams(Ui.lpw1());
-        TextView title = Ui.tv(a, "智创聚核", 21, Ui.TEXT, true);
-        TextView subtitle = Ui.tv(a, "多模型圆桌 · 讨论 · 分工 · 原生 APK · 插件", 11, Ui.MUTED, false);
+        TextView title = Ui.tv(a, "智创聚核", 24, Ui.TEXT, true);
+        title.setLetterSpacing(0.02f);
+        TextView subtitle = Ui.mono(a, "NEXUS FORGE  ·  NATIVE v2.6", 10, Ui.MUTED);
+        LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        stlp.setMargins(0, Ui.dp(2), 0, 0);
         titleCol.addView(title);
-        titleCol.addView(subtitle);
+        titleCol.addView(subtitle, stlp);
         header.addView(titleCol);
-        statusPill = Ui.tv(a, "● 就绪", 11, Ui.MUTED, false);
+        statusPill = Ui.mono(a, "● 就绪", 11, Ui.ACCENT);
+        statusPill.setBackground(Ui.round(Ui.CARD2, 6));
+        statusPill.setPadding(Ui.dp(9), Ui.dp(5), Ui.dp(9), Ui.dp(5));
         header.addView(statusPill);
         root.addView(header);
+        root.addView(Ui.divider(a));
 
         // ---------- 滚动区 ----------
         scroll = new ScrollView(a);
@@ -88,7 +94,7 @@ public class CouncilScreen extends Screen {
 
         // 议题卡
         LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.round(Ui.CARD, 20));
+        card.setBackground(Ui.round(Ui.CARD, 12, Ui.LINE, 1));
 
         topicEt = Ui.area(a, "输入议题：想让这些 AI 一起讨论并做出什么？\n例如：给一家社区咖啡店做一套完整的开业营销方案", 15, 3);
         card.addView(topicEt, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -97,10 +103,10 @@ public class CouncilScreen extends Screen {
         exH.setHorizontalScrollBarEnabled(false);
         exH.setOverScrollMode(View.OVER_SCROLL_NEVER);
         examplesRow = Ui.hbox(a);
-        String[] shortEx = {"☕ 咖啡店开业全案", "🐍 Python 记账工具", "⛺ 露营市集策划"};
+        String[] shortEx = {"咖啡店开业全案", "Python 记账工具", "露营市集策划"};
         for (int i = 0; i < shortEx.length; i++) {
             final String full = EXAMPLE_TOPICS[i];
-            TextView chip = Ui.button(a, shortEx[i], Ui.rippleStroke(Ui.CARD2, 14, Ui.LINE, Ui.alpha(Ui.ACCENT, 45)), 0xFFAFC0E8, 12);
+            TextView chip = Ui.button(a, shortEx[i], Ui.rippleStroke(Ui.CARD2, 8, Ui.LINE, Ui.alpha(Ui.ACCENT, 45)), Ui.SUB, 12);
             chip.setPadding(Ui.dp(10), Ui.dp(6), Ui.dp(10), Ui.dp(6));
             chip.setTypeface(Typeface.DEFAULT);
             chip.setOnClickListener(new View.OnClickListener() {
@@ -129,7 +135,7 @@ public class CouncilScreen extends Screen {
         View flex = new View(a);
         rrow.addView(flex, new LinearLayout.LayoutParams(0, 1, 1f));
         LinearLayout seg = Ui.hbox(a);
-        seg.setBackground(Ui.round(Ui.FIELD, 12));
+        seg.setBackground(Ui.round(Ui.FIELD, 8, Ui.LINE, 1));
         seg.setPadding(Ui.dp(3), Ui.dp(3), Ui.dp(3), Ui.dp(3));
         for (int i = 1; i <= 4; i++) {
             final int r = i;
@@ -191,7 +197,7 @@ public class CouncilScreen extends Screen {
         card.addView(phs, phlp);
         renderPluginChips();
 
-        startBtn = Ui.gradBtn(a, "开始议事");
+        startBtn = Ui.gradBtn(a, "开始议事  →");
         startBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { onStartClicked(); }
         });
@@ -261,8 +267,9 @@ public class CouncilScreen extends Screen {
     private void refreshRounds() {
         for (int i = 0; i < 4; i++) {
             boolean sel = (i + 1) == rounds;
-            roundViews[i].setBackground(Ui.round(sel ? Ui.ACCENT : 0x00000000, 9));
-            roundViews[i].setTextColor(sel ? 0xFFFFFFFF : Ui.MUTED);
+            roundViews[i].setBackground(sel ? Ui.round(Ui.ACCENT, 6) : null);
+            roundViews[i].setTextColor(sel ? Ui.ON_ACCENT : Ui.MUTED);
+            roundViews[i].setTypeface(Typeface.MONOSPACE, sel ? Typeface.BOLD : Typeface.NORMAL);
         }
     }
 
@@ -304,9 +311,9 @@ public class CouncilScreen extends Screen {
                 final boolean sel = picked.contains(m.key);
                 LinearLayout chip = Ui.hbox(act);
                 if (sel) {
-                    chip.setBackground(Ui.rippleStroke(Ui.blend(Ui.CARD2, m.colorInt(), 0.26f), 20, Ui.alpha(m.colorInt(), 170), Ui.alpha(Ui.ACCENT, 45)));
+                    chip.setBackground(Ui.rippleStroke(Ui.blend(Ui.CARD2, Ui.ACCENT, 0.10f), 10, Ui.alpha(Ui.ACCENT, 135), Ui.alpha(Ui.ACCENT, 45)));
                 } else {
-                    chip.setBackground(Ui.rippleStroke(Ui.CARD2, 20, Ui.LINE, 0x22FFFFFF));
+                    chip.setBackground(Ui.rippleStroke(Ui.FIELD, 10, Ui.LINE, Ui.alpha(Ui.ACCENT, 35)));
                 }
                 chip.setPadding(Ui.dp(5), Ui.dp(4), Ui.dp(11), Ui.dp(4));
                 chip.addView(Ui.avatar(act, m, 22));
@@ -358,9 +365,9 @@ public class CouncilScreen extends Screen {
             final boolean on = pickedPlugins.contains(pid);
             int col;
             try { col = Color.parseColor(p.color); } catch (Exception e) { col = Ui.ACCENT; }
-            TextView chip = Ui.tv(act, (on ? "✓ " : "○ ") + p.name, 11, on ? Color.WHITE : Ui.MUTED, on);
+            TextView chip = Ui.tv(act, (on ? "✓ " : "") + p.name, 11.5f, on ? Ui.ACCENT : Ui.SUB, on);
             chip.setPadding(Ui.dp(10), Ui.dp(7), Ui.dp(10), Ui.dp(7));
-            chip.setBackground(Ui.round(on ? col : Ui.CARD, 14, on ? 0 : Ui.LINE, 1));
+            chip.setBackground(Ui.round(on ? Ui.alpha(Ui.ACCENT, 26) : Ui.FIELD, 8, on ? Ui.alpha(Ui.ACCENT, 140) : Ui.LINE, 1));
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     if (pickedPlugins.contains(pid)) pickedPlugins.remove(pid); else pickedPlugins.add(pid);
@@ -423,13 +430,15 @@ public class CouncilScreen extends Screen {
         boolean running = act.engine.isRunning();
         Ui.pulse(statusPill, running);
         if (running) {
-            startBtn.setText("■ 停止议事");
-            startBtn.setBackground(Ui.ripple(0xFF7F1D1D, 15, 0x55FFFFFF));
+            startBtn.setText("停止议事");
+            startBtn.setBackground(Ui.ripple(0xFF3D2522, 10, 0x55FFFFFF));
+            startBtn.setTextColor(0xFFFFB4A2);
             statusPill.setText("● 议事中");
             statusPill.setTextColor(Ui.ACCENT);
         } else {
-            startBtn.setText("开始议事");
-            startBtn.setBackground(Ui.gradRipple(0xFF5B7CFF, 0xFF8B5CF6, 15));
+            startBtn.setText("开始议事  →");
+            startBtn.setBackground(Ui.keyBg());
+            startBtn.setTextColor(Ui.ON_ACCENT);
             Session s = act.engine.session();
             if (s == null) {
                 statusPill.setText("● 就绪");
@@ -456,53 +465,71 @@ public class CouncilScreen extends Screen {
 
     private android.widget.FrameLayout buildMeetingBanner(final MainActivity a) {
         android.widget.FrameLayout wrap = new android.widget.FrameLayout(a);
-        wrap.setBackground(Ui.gradRipple(0xFF0EA5E9, 0xFF7C3AED, 20));
-        wrap.addView(new FxViews.ShimmerView(a), new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        LinearLayout b = Ui.vbox(a);
-        b.setBackgroundColor(Color.TRANSPARENT);
-        b.setPadding(Ui.dp(16), Ui.dp(14), Ui.dp(16), Ui.dp(14));
-        b.setElevation(Ui.dp(6));
-        b.setClickable(true);
-        Ui.bouncy(b, 0.97f);
-        b.setOnClickListener(new View.OnClickListener() {
+        wrap.setBackground(Ui.rippleStroke(Ui.CARD, 12, Ui.alpha(Ui.ACCENT, 95), Ui.alpha(Ui.ACCENT, 28)));
+        wrap.setClickable(true);
+        wrap.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 a.startActivity(new android.content.Intent(a, MeetingActivity.class));
             }
         });
-        LinearLayout row = Ui.hbox(a);
+        LinearLayout b = Ui.hbox(a);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setPadding(Ui.dp(14), Ui.dp(13), Ui.dp(14), Ui.dp(13));
+        android.widget.FrameLayout iconBox = new android.widget.FrameLayout(a);
+        iconBox.setBackground(Ui.round(Ui.alpha(Ui.ACCENT, 24), 10));
+        IconView ic = new IconView(a).setIconPath(Icons.get("group")).setColor(Ui.ACCENT);
+        android.widget.FrameLayout.LayoutParams iclp = new android.widget.FrameLayout.LayoutParams(Ui.dp(22), Ui.dp(22), Gravity.CENTER);
+        iconBox.addView(ic, iclp);
+        LinearLayout.LayoutParams iblp = new LinearLayout.LayoutParams(Ui.dp(38), Ui.dp(38));
+        iblp.setMargins(0, 0, Ui.dp(12), 0);
+        b.addView(iconBox, iblp);
         LinearLayout col = Ui.vbox(a);
         col.setLayoutParams(Ui.lpw1());
-        TextView t = Ui.tv(a, "💬 进入会议 · 实时群聊模式", 16, Color.WHITE, true);
-        TextView s = Ui.tv(a, "点选模型拉进群，你随时插话催进度、喊它马上做 APK", 11.5f, 0xE6FFFFFF, false);
-        col.addView(t); col.addView(s);
-        TextView arrow = Ui.tv(a, "进入 ›", 15, Color.WHITE, true);
-        arrow.setPadding(Ui.dp(8), 0, 0, 0);
-        row.addView(col); row.addView(arrow);
-        b.addView(row);
+        col.addView(Ui.tv(a, "进入会议 · 实时群聊", 15.5f, Ui.TEXT, true));
+        TextView s = Ui.tv(a, "拉群点名 · 插话催办 · 现场编译 APK", 11.5f, Ui.MUTED, false);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.setMargins(0, Ui.dp(2), 0, 0);
+        col.addView(s, slp);
+        b.addView(col);
+        TextView go = Ui.button(a, "进入 →", Ui.gradRipple(Ui.BTN_P_C1, Ui.BTN_P_C2, 8), Ui.ON_ACCENT, 12.5f);
+        go.setPadding(Ui.dp(12), Ui.dp(8), Ui.dp(12), Ui.dp(8));
+        go.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                a.startActivity(new android.content.Intent(a, MeetingActivity.class));
+            }
+        });
+        b.addView(go);
         wrap.addView(b);
         return wrap;
     }
 
     private View buildMaterialBanner(final MainActivity a) {
         LinearLayout card = Ui.card(a);
-        card.setBackground(Ui.ripple(Ui.CARD, 20, Ui.alpha(0xFF14B8A6, 90)));
+        card.setBackground(Ui.rippleStroke(Ui.CARD, 12, Ui.LINE, Ui.alpha(Ui.ACCENT, 30)));
         card.setPadding(Ui.dp(14), Ui.dp(12), Ui.dp(14), Ui.dp(12));
         card.setClickable(true);
-        Ui.bouncy(card, 0.97f);
+        Ui.bouncy(card, 0.98f);
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { a.startActivity(new android.content.Intent(a, MaterialSearchActivity.class)); }
         });
         LinearLayout row = Ui.hbox(a);
-        IconView ic = new IconView(a).setIconPath(Icons.get("materials")).setColor(0xFF14B8A6);
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(32), Ui.dp(32));
-        ilp.setMargins(0, 0, Ui.dp(11), 0);
-        row.addView(ic, ilp);
+        android.widget.FrameLayout iconBox = new android.widget.FrameLayout(a);
+        iconBox.setBackground(Ui.round(Ui.CARD2, 9));
+        IconView ic = new IconView(a).setIconPath(Icons.get("materials")).setColor(Ui.ACCENT);
+        android.widget.FrameLayout.LayoutParams iclp = new android.widget.FrameLayout.LayoutParams(Ui.dp(20), Ui.dp(20), Gravity.CENTER);
+        iconBox.addView(ic, iclp);
+        LinearLayout.LayoutParams iblp = new LinearLayout.LayoutParams(Ui.dp(36), Ui.dp(36));
+        iblp.setMargins(0, 0, Ui.dp(12), 0);
+        row.addView(iconBox, iblp);
         LinearLayout col = Ui.vbox(a);
         col.setLayoutParams(Ui.lpw1());
-        col.addView(Ui.tv(a, "🌐 联网素材库 · 找资料与图标", 15, Ui.TEXT, true));
-        col.addView(Ui.tv(a, "AI 自动联网搜方案/开源参考/矢量图标", 11.5f, Ui.MUTED, false));
+        col.addView(Ui.tv(a, "联网素材库", 14.5f, Ui.TEXT, true));
+        TextView s = Ui.tv(a, "搜资料 · 开源参考 · 矢量图标", 11.5f, Ui.MUTED, false);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.setMargins(0, Ui.dp(2), 0, 0);
+        col.addView(s, slp);
         row.addView(col);
-        row.addView(Ui.tv(a, "›", 22, 0xFF14B8A6, true));
+        row.addView(Ui.mono(a, "WEB ›", 12, Ui.SUB));
         card.addView(row);
         return card;
     }

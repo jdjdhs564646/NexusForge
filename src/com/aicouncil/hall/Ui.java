@@ -27,37 +27,38 @@ public class Ui {
     public static float DENSITY = 2f;
 
     // 运行时动态配色字段（非 final，切换系统主题时由 applyTheme 更新）
-    public static int BG = 0xFF0B0F1A;
-    public static int CARD = 0xFF131A2B;
-    public static int CARD2 = 0xFF1C2538;
-    public static int FIELD = 0xFF0E1526;
-    public static int LINE = 0xFF232D45;
-    public static int TEXT = 0xFFF1F5F9;
-    public static int SUB = 0xFF9AA8BF;
-    public static int MUTED = 0xFF68758D;
-    public static int ACCENT = 0xFF6C8CFF;
-    public static int ACCENT2 = 0xFF9D7BFF;
-    public static int GREEN = 0xFF34D399;
-    public static int AMBER = 0xFFFBBF24;
-    public static int RED = 0xFFF87171;
-    public static int GOLD = 0xFFFBBF24;
+    public static int BG = 0xFF141815;
+    public static int CARD = 0xFF232A25;
+    public static int CARD2 = 0xFF333D36;
+    public static int FIELD = 0xFF1A201B;
+    public static int LINE = 0xFF323C35;
+    public static int TEXT = 0xFFF2F5F2;
+    public static int SUB = 0xFFBCC8BC;
+    public static int MUTED = 0xFF8FA192;
+    public static int ACCENT = 0xFFB6E018;
+    public static int ACCENT2 = 0xFFD7F470;
+    public static int ON_ACCENT = 0xFF141815;
+    public static int GREEN = 0xFF63C795;
+    public static int AMBER = 0xFFE8A33D;
+    public static int RED = 0xFFE0705A;
+    public static int GOLD = 0xFFE8A33D;
 
-    // 按钮与组件专用动态色
-    public static int BTN_C1 = 0xFF5B7CFF;
-    public static int BTN_C2 = 0xFF8B5CF6;
-    public static int BTN_P_C1 = 0xFF5B7CFF;
-    public static int BTN_P_C2 = 0xFF4C6BEF;
-    public static int BTN_GHOST_BG = 0xFF1A2236;
-    public static int BTN_GHOST_FG = 0xFFA5B4FC;
-    public static int BTN_GHOST_LINE = 0xFF2B3755;
-    public static int NAV_BG = 0xFF101625;
+    // 按键与组件专用动态色（实体键帽，不靠蓝紫渐变）
+    public static int BTN_C1 = 0xFFB6E018;
+    public static int BTN_C2 = 0xFFA8C915;
+    public static int BTN_P_C1 = 0xFFB6E018;
+    public static int BTN_P_C2 = 0xFFADCF17;
+    public static int BTN_GHOST_BG = 0xFF2B342D;
+    public static int BTN_GHOST_FG = 0xFFD6DED6;
+    public static int BTN_GHOST_LINE = 0xFF3A473C;
+    public static int NAV_BG = 0xFF121613;
     public static boolean DARK = true;
 
     public static final int[] ACCENT_PRESETS = {
-            0xFF5B7CFF, 0xFF10B981, 0xFFF59E0B, 0xFFEC4899, 0xFF06B6D4, 0xFF8B5CF6, 0xFFEF4444
+            0xFFB6E018, 0xFF3FC5E8, 0xFFFF8A4C, 0xFFB57BD8, 0xFFE8A33D, 0xFF2FD3C5, 0xFFE0705A
     };
     private static final int[] ACCENT_PRESETS2 = {
-            0xFF9D7BFF, 0xFF34D399, 0xFFEC4899, 0xFF8B5CF6, 0xFF6366F1, 0xFFEC4899, 0xFFF59E0B
+            0xFFD7F470, 0xFF8CE4F7, 0xFFFFB896, 0xFFDDBBF0, 0xFFF5CE8B, 0xFF8BEAE0, 0xFFF2A99B
     };
 
     public static void applyTheme(Context ctx) {
@@ -70,24 +71,25 @@ public class Ui {
         int night = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         DARK = mode == 1 || (mode == 0 && night == Configuration.UI_MODE_NIGHT_YES);
 
-        boolean dynamic = sp.getBoolean("dynamic", true) && Build.VERSION.SDK_INT >= 31;
+        // 品牌默认即「石墨 + 磷光酸橙」，不默认跟随系统壁纸色（可在设置中开启 Material You）
+        boolean dynamic = sp.getBoolean("dynamic", false) && Build.VERSION.SDK_INT >= 31;
         int override = sp.getInt("accent", 0);
         ACCENT_PRESETS_IDX = -1;
 
-        int aStrong, aSoft, c2, neutral10, neutral50, neutral100, neutral800, neutral900, neutral2_700, neutral2_800;
         if (dynamic) {
             try {
-                aStrong = ctx.getColor(android.R.color.system_accent1_600);
-                aSoft = ctx.getColor(DARK ? android.R.color.system_accent1_300 : android.R.color.system_accent1_600);
-                c2 = ctx.getColor(DARK ? android.R.color.system_accent1_200 : android.R.color.system_accent1_700);
-                neutral10 = ctx.getColor(android.R.color.system_neutral1_10);
-                neutral50 = ctx.getColor(android.R.color.system_neutral1_50);
-                neutral100 = ctx.getColor(android.R.color.system_neutral1_100);
-                neutral800 = ctx.getColor(android.R.color.system_neutral1_800);
-                neutral900 = ctx.getColor(android.R.color.system_neutral1_900);
-                neutral2_700 = ctx.getColor(android.R.color.system_neutral2_700);
-                neutral2_800 = ctx.getColor(android.R.color.system_neutral2_800);
+                int aStrong = ctx.getColor(android.R.color.system_accent1_600);
+                int aSoft = ctx.getColor(DARK ? android.R.color.system_accent1_300 : android.R.color.system_accent1_600);
+                int c2 = ctx.getColor(DARK ? android.R.color.system_accent1_200 : android.R.color.system_accent1_700);
+                int neutral10 = ctx.getColor(android.R.color.system_neutral1_10);
+                int neutral50 = ctx.getColor(android.R.color.system_neutral1_50);
+                int neutral100 = ctx.getColor(android.R.color.system_neutral1_100);
+                int neutral800 = ctx.getColor(android.R.color.system_neutral1_800);
+                int neutral900 = ctx.getColor(android.R.color.system_neutral1_900);
+                int neutral2_700 = ctx.getColor(android.R.color.system_neutral2_700);
+                int neutral2_800 = ctx.getColor(android.R.color.system_neutral2_800);
                 applyPaletteFrom(darkPair(aStrong, aSoft), c2, neutral10, neutral50, neutral100, neutral800, neutral900, neutral2_700, neutral2_800, true);
+                finishButtonContrast();
                 return;
             } catch (Exception ignored) { }
         }
@@ -96,20 +98,53 @@ public class Ui {
             ACCENT_PRESETS_IDX = 0;
             int idx = findPresetIndex(override);
             if (idx >= 0) ACCENT_PRESETS_IDX = idx;
-            aStrong = override;
-            aSoft = DARK ? blend(override, 0xFFFFFFFF, 0.25f) : blend(override, 0xFF000000, 0.12f);
-            c2 = DARK ? ACCENT_PRESETS2[Math.max(0, ACCENT_PRESETS_IDX)] : blend(ACCENT_PRESETS2[Math.max(0, ACCENT_PRESETS_IDX)], 0xFF000000, 0.1f);
-            neutral10 = 0xFFFFFFFF; neutral50 = 0xFFF4F6FC; neutral100 = 0xFFEDF0F9;
-            neutral800 = 0xFF1E2638; neutral900 = 0xFF0E1320; neutral2_700 = 0xFF28334D; neutral2_800 = 0xFF192234;
-            applyPaletteFrom(new int[]{aStrong, aSoft}, c2, neutral10, neutral50, neutral100, neutral800, neutral900, neutral2_700, neutral2_800, false);
+            int aStrong = override;
+            int aSoft = DARK ? blend(override, 0xFFFFFFFF, 0.18f) : blend(override, 0xFF000000, 0.12f);
+            int c2 = DARK ? ACCENT_PRESETS2[Math.max(0, ACCENT_PRESETS_IDX)] : blend(ACCENT_PRESETS2[Math.max(0, ACCENT_PRESETS_IDX)], 0xFF000000, 0.1f);
+            applyBrandBase();
+            ACCENT = DARK ? blend(override, 0xFFFFFFFF, 0.08f) : blend(override, 0xFF000000, 0.12f);
+            ACCENT2 = c2;
+            int key = DARK ? override : 0xFFB6E018;
+            BTN_P_C1 = key; BTN_P_C2 = blend(key, 0xFF000000, 0.08f);
+            BTN_C1 = key; BTN_C2 = BTN_P_C2;
+            finishButtonContrast();
             return;
         }
 
-        // 默认品牌配色
-        aStrong = 0xFF5B7CFF; aSoft = DARK ? 0xFF8FA8FF : 0xFF4F6BFF; c2 = 0xFF8B5CF6;
-        neutral10 = 0xFFFFFFFF; neutral50 = 0xFFF3F5FB; neutral100 = 0xFFEBEFF9;
-        neutral800 = 0xFF1C253B; neutral900 = 0xFF0B101C; neutral2_700 = 0xFF2A3654; neutral2_800 = 0xFF172033;
-        applyPaletteFrom(new int[]{aStrong, aSoft}, c2, neutral10, neutral50, neutral100, neutral800, neutral900, neutral2_700, neutral2_800, false);
+        applyBrandBase();
+    }
+
+    private static void applyBrandBase() {
+        if (DARK) {
+            BG = 0xFF141815; CARD = 0xFF232A25; CARD2 = 0xFF333D36; FIELD = 0xFF1A201B;
+            LINE = 0xFF323C35; TEXT = 0xFFF2F5F2; SUB = 0xFFBCC8BC; MUTED = 0xFF8FA192;
+            ACCENT = 0xFFB6E018; ACCENT2 = 0xFFD7F470;
+            GREEN = 0xFF63C795; AMBER = 0xFFE8A33D; RED = 0xFFE0705A; GOLD = 0xFFE8A33D;
+            NAV_BG = 0xFF121613;
+            BTN_P_C1 = 0xFFB6E018; BTN_P_C2 = 0xFFADCF17;
+            BTN_C1 = 0xFFB6E018; BTN_C2 = 0xFFA8C915;
+            BTN_GHOST_BG = 0xFF2B342D; BTN_GHOST_FG = 0xFFD6DED6; BTN_GHOST_LINE = 0xFF3A473C;
+        } else {
+            BG = 0xFFE7ECE7; CARD = 0xFFF4F7F3; CARD2 = 0xFFD6DED6; FIELD = 0xFFF2F5F2;
+            LINE = 0xFFD0DBD2; TEXT = 0xFF141815; SUB = 0xFF435046; MUTED = 0xFF5F7264;
+            ACCENT = 0xFF5F7D0B; ACCENT2 = 0xFF6F8F0F;
+            GREEN = 0xFF1E8A5F; AMBER = 0xFFB77A16; RED = 0xFFA8402C; GOLD = 0xFFB77A16;
+            NAV_BG = 0xFFF4F7F3;
+            BTN_P_C1 = 0xFFB6E018; BTN_P_C2 = 0xFFADCF17;
+            BTN_C1 = 0xFFB6E018; BTN_C2 = 0xFFA8C915;
+            BTN_GHOST_BG = 0xFFDCE4DD; BTN_GHOST_FG = 0xFF232A25; BTN_GHOST_LINE = 0xFFC4D0C6;
+        }
+        ON_ACCENT = 0xFF141815;
+    }
+
+    private static void finishButtonContrast() {
+        ON_ACCENT = isBright(BTN_P_C1) ? 0xFF141815 : 0xFFFFFFFF;
+        BTN_GHOST_LINE = alpha(BTN_GHOST_LINE, 255);
+    }
+
+    private static boolean isBright(int color) {
+        double lum = 0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color);
+        return lum > 150;
     }
 
     private static int ACCENT_PRESETS_IDX = -1;
@@ -187,8 +222,8 @@ public class Ui {
 
     public static Drawable gradRipple(int c1, int c2, float radiusDp) {
         GradientDrawable inner = grad(c1, c2, radiusDp);
-        inner.setStroke(dp(1), 0x33FFFFFF);
-        return new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), inner, null);
+        inner.setStroke(dp(1), isBright(c1) ? 0x33000000 : 0x22FFFFFF);
+        return new RippleDrawable(ColorStateList.valueOf(isBright(c1) ? 0x26141815 : 0x40FFFFFF), inner, null);
     }
 
     public static Drawable ripple(int bg, float radiusDp, int rippleColor) {
@@ -261,26 +296,39 @@ public class Ui {
     }
 
     public static TextView primaryBtn(Context c, String text) {
-        TextView t = button(c, text, gradRipple(BTN_P_C1, BTN_P_C2, 17), 0xFFFFFFFF, 14);
-        t.setElevation(dp(2));
-        t.setPadding(dp(13), dp(10), dp(13), dp(10));
+        TextView t = button(c, text, gradRipple(BTN_P_C1, BTN_P_C2, 9), ON_ACCENT, 14);
+        t.setElevation(0f);
+        t.setPadding(dp(14), dp(10), dp(14), dp(10));
+        t.setLetterSpacing(0.04f);
         return t;
     }
 
     public static TextView gradBtn(Context c, String text) {
-        TextView t = button(c, text, gradRipple(BTN_C1, BTN_C2, 20), 0xFFFFFFFF, 15.5f);
-        t.setPadding(dp(16), dp(13), dp(16), dp(13));
-        t.setElevation(dp(5));
-        t.setLetterSpacing(0.06f);
+        TextView t = button(c, text, gradRipple(BTN_P_C1, BTN_P_C2, 10), ON_ACCENT, 15.5f);
+        t.setPadding(dp(16), dp(14), dp(16), dp(14));
+        t.setElevation(0f);
+        t.setLetterSpacing(0.05f);
         return t;
     }
 
     public static TextView ghostBtn(Context c, String text) {
-        return button(c, text, rippleStroke(BTN_GHOST_BG, 16, BTN_GHOST_LINE, alpha(ACCENT, 45)), BTN_GHOST_FG, 12.5f);
+        return button(c, text, rippleStroke(BTN_GHOST_BG, 8, BTN_GHOST_LINE, alpha(ACCENT, 40)), BTN_GHOST_FG, 12.5f);
     }
 
     public static TextView pillBtn(Context c, String text, int fg) {
-        return button(c, text, rippleStroke(BTN_GHOST_BG, 14, BTN_GHOST_LINE, alpha(ACCENT, 45)), fg, 12);
+        return button(c, text, rippleStroke(BTN_GHOST_BG, 8, BTN_GHOST_LINE, alpha(ACCENT, 40)), fg, 12);
+    }
+
+    /** 等宽数字与序列标签：仪表台气质的核心字阶 */
+    public static TextView mono(Context c, CharSequence text, float sp, int color) {
+        TextView t = tv(c, text, sp, color, false);
+        t.setTypeface(Typeface.MONOSPACE);
+        t.setLetterSpacing(0.05f);
+        return t;
+    }
+
+    public static Drawable keyBg() {
+        return gradRipple(BTN_P_C1, BTN_P_C2, 10);
     }
 
     private static void focusBorder(final EditText e, final float radiusDp) {
@@ -302,7 +350,7 @@ public class Ui {
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT);
         e.setHighlightColor(alpha(ACCENT, 60));
-        focusBorder(e, 13f);
+        focusBorder(e, 9f);
         return e;
     }
 
@@ -326,7 +374,7 @@ public class Ui {
         e.setMaxLines(8);
         e.setHorizontallyScrolling(false);
         e.setHighlightColor(alpha(ACCENT, 60));
-        focusBorder(e, 14f);
+        focusBorder(e, 10f);
         return e;
     }
 
@@ -423,9 +471,9 @@ public class Ui {
 
     public static LinearLayout card(Context c) {
         LinearLayout l = vbox(c);
-        l.setBackground(round(CARD, 20, alpha(LINE, DARK ? 170 : 200), 1));
-        l.setPadding(dp(15), dp(15), dp(15), dp(15));
-        l.setElevation(dp(1));
+        l.setBackground(round(CARD, 12, LINE, 1));
+        l.setPadding(dp(14), dp(14), dp(14), dp(14));
+        l.setElevation(0f);
         return l;
     }
 
@@ -483,7 +531,7 @@ public class Ui {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeDp * 0.42f);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(round(m.colorInt(), sizeDp * 0.36f));
+        t.setBackground(round(m.colorInt(), sizeDp * 0.24f));
         t.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
         return t;
     }

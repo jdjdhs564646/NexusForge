@@ -122,7 +122,7 @@ public class SettingsScreen extends Screen {
             android.widget.Switch sw = new android.widget.Switch(act);
             sw.setText("Material You 壁纸动态取色（按键与主题色随系统壁纸变化）");
             sw.setTextColor(Ui.TEXT); sw.setTextSize(12.5f);
-            sw.setChecked(sp.getBoolean("dynamic", true));
+            sw.setChecked(sp.getBoolean("dynamic", false));
             sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
                 @Override public void onCheckedChanged(android.widget.CompoundButton buttonView, boolean isChecked) {
                     sp.edit().putBoolean("dynamic", isChecked).apply();
@@ -136,13 +136,13 @@ public class SettingsScreen extends Screen {
             card.addView(sw, slp);
         }
 
-        TextView tip = Ui.tv(act, sp.getInt("accent", 0) == 0 && (sp.getBoolean("dynamic", true) || android.os.Build.VERSION.SDK_INT < 31) ? "当前按键色：随系统 / 默认主题" : "当前按键色：自定义强调色（点最左圆点恢复系统跟随）", 11, Ui.MUTED, false);
+        TextView tip = Ui.tv(act, sp.getInt("accent", 0) == 0 && (sp.getBoolean("dynamic", true) || android.os.Build.VERSION.SDK_INT < 31) ? "当前按键色：品牌默认（石墨·磷光）" : "当前按键色：自定义强调色（点最左圆点恢复系统跟随）", 11, Ui.MUTED, false);
         tip.setPadding(0, Ui.dp(12), 0, Ui.dp(6));
         card.addView(tip);
 
         LinearLayout dots = Ui.hbox(act);
         // 第一个：自动/系统跟随
-        TextView autoDot = Ui.tv(act, "A", 12, sp.getInt("accent", 0) == 0 ? Color.WHITE : Ui.MUTED, true);
+        TextView autoDot = Ui.tv(act, "A", 12, sp.getInt("accent", 0) == 0 ? Ui.ON_ACCENT : Ui.MUTED, true);
         autoDot.setGravity(Gravity.CENTER);
         autoDot.setBackground(Ui.round(sp.getInt("accent", 0) == 0 ? Ui.ACCENT : Ui.CARD2, 20, Ui.ACCENT, 1.5f));
         Ui.bouncy(autoDot, 0.85f);
@@ -923,7 +923,16 @@ public class SettingsScreen extends Screen {
 
     private void buildAboutSection() {
         LinearLayout card = sectionCard("关于智创聚核", "开源项目 · 由 AI 设计编写");
-        card.addView(Ui.tv(act, "智创聚核 v2.2\n· 纯原生 Android 应用：界面 100% 原生 View，不含 WebView、不加载网页。\n· 多模型圆桌讨论 + 自定义模型接口 + 插件系统 + 手机本地编译原生 APK（ECJ + D8 + v2 签名）。\n· 灵动按键与系统跟随配色（支持 Material You 动态取色）。\n· AI 创作声明：本项目架构、代码与文档由 AI 助手（豆包）独立设计编写，人类提出创意需求与验收标准，已在 GitHub 开源（MIT License）。\n· 当前存储目录：" + act.store.baseDir().getAbsolutePath(), 12, Ui.MUTED, false));
+        card.addView(Ui.tv(act, "智创聚核 v2.6\n· 纯原生 Android 应用：界面 100% 原生 View，不含 WebView、不加载网页。\n· 多模型圆桌讨论 + 自定义模型接口 + 插件系统 + 手机本地编译原生 APK（ECJ + D8 + v2 签名）。\n· 全新「石墨仪表台」视觉：深炭底 · 磷光酸橙信号色 · 发丝分隔线 · 实体键帽按键。\n· AI 创作声明：本项目架构、代码与文档由 AI 助手（豆包）独立设计编写，人类提出创意需求与验收标准，已在 GitHub 开源（MIT License）。\n· 当前存储目录：" + act.store.baseDir().getAbsolutePath(), 12, Ui.MUTED, false));
+        TextView shareBtn = Ui.ghostBtn(act, "分享给朋友 · 开源地址与下载");
+        LinearLayout.LayoutParams shlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        shlp.setMargins(0, Ui.dp(12), 0, 0);
+        shareBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                act.shareText("智创聚核（NexusForge）——手机上多模型圆桌讨论、并现场编译原生 APK 的开源安卓应用。\n下载：https://github.com/jdjdhs564646/NexusForge/releases/latest\n仓库：https://github.com/jdjdhs564646/NexusForge", "智创聚核 NexusForge");
+            }
+        });
+        card.addView(shareBtn, shlp);
     }
 
     // ----------------------- 小工具 -----------------------

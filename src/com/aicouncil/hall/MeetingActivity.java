@@ -98,7 +98,7 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
         filesBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openProjectFiles(); } });
         topBar.addView(filesBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView matBtn = Ui.pillBtn(this, "素材", 0xFF8B5CF6);
+        TextView matBtn = Ui.pillBtn(this, "素材", Ui.ACCENT);
         matBtn.setPadding(Ui.dp(10), Ui.dp(7), Ui.dp(10), Ui.dp(7));
         matBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             startActivity(new Intent(MeetingActivity.this, MaterialSearchActivity.class).putExtra("from_meeting", true));
@@ -107,7 +107,7 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
         mlp.setMargins(Ui.dp(6), 0, 0, 0);
         topBar.addView(matBtn, mlp);
 
-        TextView pullBtn = Ui.pillBtn(this, "拉人", 0xFF06B6D4);
+        TextView pullBtn = Ui.pillBtn(this, "拉人", Ui.TEXT);
         pullBtn.setPadding(Ui.dp(10), Ui.dp(7), Ui.dp(10), Ui.dp(7));
         pullBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openPullDialog(); } });
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -279,9 +279,9 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
             quickRow.addView(chip, lp);
         }
 
-        TextView matChip = Ui.tv(this, "🌐 搜素材", 12, 0xFF8B5CF6, true);
+        TextView matChip = Ui.tv(this, "搜素材", 12, Ui.ACCENT, true);
         matChip.setPadding(Ui.dp(11), Ui.dp(7), Ui.dp(11), Ui.dp(7));
-        matChip.setBackground(Ui.rippleStroke(Ui.BTN_GHOST_BG, 14, Ui.BTN_GHOST_LINE, Ui.alpha(0xFF8B5CF6, 60)));
+        matChip.setBackground(Ui.rippleStroke(Ui.CARD2, 8, Ui.LINE, Ui.alpha(Ui.ACCENT, 45)));
         Ui.bouncy(matChip);
         matChip.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -655,7 +655,7 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
         try {
             int c = Color.parseColor(m.color);
             av.setBackground(Ui.round(c, 12));
-        } catch (Exception e) { av.setBackground(Ui.round(0xFF06B6D4, 12)); }
+        } catch (Exception e) { av.setBackground(Ui.round(Ui.ACCENT, 8)); }
         LinearLayout.LayoutParams avlp = new LinearLayout.LayoutParams(Ui.dp(36), Ui.dp(36));
         avlp.setMargins(0, Ui.dp(2), Ui.dp(8), 0);
         row.addView(av, avlp);
@@ -758,7 +758,8 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
                 vh.btn1 = Ui.gradBtn(this, "⬇ 安装 APK");
                 vh.btn1.setTextSize(13.5f);
                 vh.btn1.setPadding(Ui.dp(14), Ui.dp(8), Ui.dp(14), Ui.dp(8));
-                vh.btn1.setBackground(Ui.gradRipple(0xFF059669, 0xFF10B981, 14));
+                vh.btn1.setBackground(Ui.keyBg());
+                vh.btn1.setTextColor(Ui.ON_ACCENT);
                 final String rel = m.path;
                 vh.btn1.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) {

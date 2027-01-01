@@ -10,14 +10,14 @@
 > 🤖 **AI 创作声明**：本项目是一个**由 AI 生成代码的开源项目**——应用架构、Java 源码、本地 APK 编译引擎、插件系统与文档均**由 AI 助手（豆包）独立设计编写**，人类负责提出创意需求、选择名称与图标并验收。代码基于 MIT 开源协议授权。详见 [AI-AUTHORSHIP.md](AI-AUTHORSHIP.md)。
 
 <p align="center">
-  <a href="https://github.com/jdjdhs564646/NexusForge/releases/download/v2.5/NexusForge-v2.5.apk">
-    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E7%82%B9%E5%87%BB%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD%20APK%EF%BC%88v2.5%20%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%89-059669?style=for-the-badge&logo=android&logoColor=white" alt="一键下载 APK v2.4" height="46">
+  <a href="https://github.com/jdjdhs564646/NexusForge/releases/download/v2.6/NexusForge-v2.6.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E7%82%B9%E5%87%BB%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD%20APK%EF%BC%88v2.6%20%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%89-059669?style=for-the-badge&logo=android&logoColor=white" alt="一键下载 APK v2.6" height="46">
   </a>
   <br/>
   <a href="https://github.com/jdjdhs564646/NexusForge/releases">查看全部历史版本与源码压缩包（GitHub Releases）</a>
 </p>
 
-> 💡 **安卓手机直接装**：点上方绿色按钮即可直接下载 `NexusForge-v2.5.apk`（无需电脑、无需安装 Android Studio）。安装后打开 App 即可开始多 AI 讨论；也支持填写你自己的 OpenAI / Claude / DeepSeek 等模型接口，或连接同一 Wi-Fi 电脑上的 Ollama / LM Studio。
+> 💡 **安卓手机直接装**：点上方绿色按钮即可直接下载 `NexusForge-v2.6.apk`（无需电脑、无需安装 Android Studio）。安装后打开 App 即可开始多 AI 讨论；也支持填写你自己的 OpenAI / Claude / DeepSeek 等模型接口，或连接同一 Wi-Fi 电脑上的 Ollama / LM Studio。
 
 ## 📸 界面预览
 
@@ -41,6 +41,14 @@
 
 ---
 
+
+## 🎨 v2.6 新特性：「石墨仪表台」全新界面
+
+- **视觉重做**：深炭石墨底（#141815）+ 单一磷光酸橙信号色（#B6E018），只给主按钮与状态指示
+- **去渐变去胶囊**：蓝紫霓虹渐变横幅全部移除，改为发丝细线卡片、低圆角实体键帽按键（触感回弹）
+- **底栏重设计**：顶部 2px 信号刻度 + 发丝分隔线，选中态只亮一根酸橙指针
+- **数值仪表风**：轮数步进器、状态徽章用等宽数字字体；所有页面统一同一套色板（含会议页 / 电脑算力 / 设置 / 文件工坊）
+- **设置页新增「分享给朋友」**：一键把开源地址与下载链接发给好友
 
 ## 🚀 v2.5 新特性：联网素材库 + 原生质感升级
 

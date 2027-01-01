@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private IconView[] tabIcons;
     private TextView[] tabLabels;
     private LinearLayout[] tabBoxes;
+    private View[] tabTicks;
     private LinearLayout frame, navBar;
     private int currentTab = -1;
 
@@ -59,30 +60,41 @@ public class MainActivity extends Activity {
         frame.setOrientation(LinearLayout.VERTICAL);
         root.addView(frame, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        View navLine = new View(this);
+        navLine.setBackgroundColor(Ui.LINE);
+        root.addView(navLine, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(1)));
         navBar = new LinearLayout(this);
         navBar.setOrientation(LinearLayout.HORIZONTAL);
-        navBar.setBackgroundColor(Ui.CARD);
-        navBar.setElevation(Ui.dp(12));
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(58));
+        navBar.setBackgroundColor(Ui.NAV_BG);
+        navBar.setElevation(0f);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(62));
         root.addView(navBar, nlp);
 
         screens = new Screen[]{new CouncilScreen(this), new FilesScreen(this), new SettingsScreen(this)};
         String[] icons = {"forum", "folder", "tune"};
         String[] labels = {"议事厅", "文件工坊", "模型与设置"};
-        tabIcons = new IconView[3]; tabLabels = new TextView[3]; tabBoxes = new LinearLayout[3];
+        tabIcons = new IconView[3]; tabLabels = new TextView[3]; tabBoxes = new LinearLayout[3]; tabTicks = new View[3];
         for (int i = 0; i < 3; i++) {
             final int idx = i;
             LinearLayout box = Ui.vbox(this);
             box.setGravity(Gravity.CENTER);
             box.setClickable(true);
             box.setFocusable(true);
+            View tick = new View(this);
+            tick.setBackgroundColor(0x00000000);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(Ui.dp(18), Ui.dp(2));
+            tlp.setMargins(0, 0, 0, Ui.dp(5));
+            box.addView(tick, tlp);
             IconView ic = new IconView(this).setIconPath(Icons.get(icons[i])).setColor(Ui.MUTED);
+            ic.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(22), Ui.dp(22)));
             TextView lb = Ui.tv(this, labels[i], 11, Ui.MUTED, false);
             lb.setGravity(Gravity.CENTER);
-            box.addView(ic); box.addView(lb);
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            llp.setMargins(0, Ui.dp(3), 0, 0);
+            box.addView(ic); box.addView(lb, llp);
             box.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { selectTab(idx); } });
             navBar.addView(box, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-            tabIcons[i] = ic; tabLabels[i] = lb; tabBoxes[i] = box;
+            tabIcons[i] = ic; tabLabels[i] = lb; tabBoxes[i] = box; tabTicks[i] = tick;
         }
         setContentView(root);
         selectTab(savedInstanceState != null ? savedInstanceState.getInt("tab", 0) : 0);
@@ -144,8 +156,10 @@ public class MainActivity extends Activity {
         for (int i = 0; i < tabBoxes.length; i++) {
             boolean on = i == idx;
             tabIcons[i].setColor(on ? Ui.ACCENT : Ui.MUTED);
-            tabLabels[i].setTextColor(on ? Ui.ACCENT : Ui.MUTED);
-            tabBoxes[i].setBackground(on ? new android.graphics.drawable.InsetDrawable(Ui.round(Ui.alpha(Ui.ACCENT, Ui.DARK ? 38 : 30), 16), Ui.dp(10), Ui.dp(6), Ui.dp(10), Ui.dp(6)) : null);
+            tabLabels[i].setTextColor(on ? Ui.TEXT : Ui.MUTED);
+            tabLabels[i].setTypeface(on ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
+            tabBoxes[i].setBackground(on ? Ui.ripple(Ui.alpha(Ui.ACCENT, Ui.DARK ? 14 : 24), 10, Ui.alpha(Ui.ACCENT, 40)) : Ui.ripple(0x00000000, 10, Ui.alpha(Ui.ACCENT, 30)));
+            tabTicks[i].setBackground(on ? Ui.round(Ui.ACCENT, 2) : null);
         }
         frame.removeAllViews();
         View v = screens[idx].view();
