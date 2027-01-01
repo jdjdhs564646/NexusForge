@@ -1,4 +1,11 @@
-# 智创聚核（ZhiChuangJuHe）
+# 智创聚核 NexusForge
+
+[![Build Native APK](https://github.com/jdjdhs564646/NexusForge/actions/workflows/build-apk.yml/badge.svg)](https://github.com/jdjdhs564646/NexusForge/actions/workflows/build-apk.yml)
+[![Release](https://img.shields.io/github/v/release/jdjdhs564646/NexusForge?label=%E5%AE%89%E8%A3%85%E5%8C%85)](https://github.com/jdjdhs564646/NexusForge/releases)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B-brightgreen)](#)
+[![AI Authored](https://img.shields.io/badge/Code-AI%20Authored%20by%20Doubao-8A2BE2)](#-ai-创作声明)
+
+> **NexusForge (智创聚核)**: A pure-native (non-WebView) Android multi-AI council app that debates, collaborates, writes files and compiles real native APKs locally on-device via a plugin system. 100% AI-authored code, human-directed.
 
 > 🤖 **AI 创作声明**：本项目是一个**由 AI 生成代码的开源项目**——应用架构、Java 源码、本地 APK 编译引擎、插件系统与文档均**由 AI 助手（豆包）独立设计编写**，人类负责提出创意需求、选择名称与图标并验收。代码基于 MIT 开源协议授权。详见 [AI-AUTHORSHIP.md](AI-AUTHORSHIP.md)。
 
