@@ -210,12 +210,12 @@ public class Ui {
                 int action = event.getActionMasked();
                 if (action == MotionEvent.ACTION_DOWN) {
                     view.animate().cancel();
-                    view.animate().scaleX(scale).scaleY(scale).alpha(0.86f).translationZ(dp(4))
-                            .setDuration(110).start();
+                    view.animate().scaleX(scale).scaleY(scale).alpha(0.88f).translationY(dp(1.5f)).translationZ(dp(4))
+                            .setDuration(95).start();
                 } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                     view.animate().cancel();
-                    view.animate().scaleX(1f).scaleY(1f).alpha(1f).translationZ(0)
-                            .setDuration(380).setInterpolator(new OvershootInterpolator(3.2f)).start();
+                    view.animate().scaleX(1f).scaleY(1f).alpha(1f).translationY(0f).translationZ(0)
+                            .setDuration(400).setInterpolator(new OvershootInterpolator(2.6f)).start();
                 }
                 return false;
             }
@@ -341,6 +341,84 @@ public class Ui {
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
         return l;
+    }
+
+
+    // ================= 页面灵动动效 =================
+
+    private static final java.util.WeakHashMap<View, android.animation.ObjectAnimator> PULSE_ANIMS =
+            new java.util.WeakHashMap<View, android.animation.ObjectAnimator>();
+    private static final java.util.WeakHashMap<View, Boolean> PULSE_LISTENED =
+            new java.util.WeakHashMap<View, Boolean>();
+
+    /** 弹性入场：透明度 + 上移 + 轻微缩放，带柔和回弹。 */
+    public static void popIn(final View v, long delayMs) {
+        if (v == null) return;
+        pulse(v, false);
+        v.animate().cancel();
+        v.setAlpha(0f);
+        v.setTranslationY(dp(20));
+        v.setScaleX(0.97f);
+        v.setScaleY(0.97f);
+        v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setDuration(430).setStartDelay(delayMs)
+                .setInterpolator(new OvershootInterpolator(1.25f)).start();
+    }
+
+    /** 列表/卡片错落入场：前 12 个子视图依次弹入，长列表不拖沓。 */
+    public static void staggerIn(ViewGroup group) {
+        if (group == null) return;
+        int n = Math.min(group.getChildCount(), 12);
+        for (int i = 0; i < n; i++) {
+            popIn(group.getChildAt(i), i * 34L);
+        }
+    }
+
+    /** 呼吸闪烁：幂等（已在闪则直接返回），自动脱离窗口停止并释放。 */
+    public static void pulse(final View v, boolean on) {
+        if (v == null) return;
+        android.animation.ObjectAnimator old;
+        synchronized (PULSE_ANIMS) { old = PULSE_ANIMS.get(v); }
+        if (on) {
+            if (old != null && old.isRunning()) return;
+            if (old != null) old.cancel();
+            final android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofFloat(v, "alpha", 1f, 0.32f);
+            a.setDuration(720);
+            a.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            a.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            a.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            synchronized (PULSE_ANIMS) { PULSE_ANIMS.put(v, a); }
+            synchronized (PULSE_ANIMS) {
+                if (!PULSE_LISTENED.containsKey(v)) {
+                    PULSE_LISTENED.put(v, Boolean.TRUE);
+                    v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                        @Override public void onViewAttachedToWindow(View view) { }
+                        @Override public void onViewDetachedFromWindow(View view) { pulse(view, false); }
+                    });
+                }
+            }
+            a.start();
+        } else {
+            if (old != null) {
+                old.cancel();
+                synchronized (PULSE_ANIMS) { PULSE_ANIMS.remove(v); }
+            }
+            v.setAlpha(1f);
+        }
+    }
+
+    /** 单次轻快弹跳：用于测试成功、完成等正反馈。 */
+    public static void popBounce(View v) {
+        if (v == null) return;
+        v.animate().cancel();
+        v.setScaleX(1f); v.setScaleY(1f);
+        v.animate().scaleX(1.08f).scaleY(1.08f).setDuration(120)
+                .withEndAction(new Runnable() {
+                    @Override public void run() {
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(320)
+                                .setInterpolator(new OvershootInterpolator(3.2f)).start();
+                    }
+                }).start();
     }
 
     public static LinearLayout card(Context c) {

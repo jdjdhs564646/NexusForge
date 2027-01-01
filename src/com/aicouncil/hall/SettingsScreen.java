@@ -38,7 +38,7 @@ public class SettingsScreen extends Screen {
         LinearLayout header = Ui.vbox(a);
         header.setPadding(Ui.dp(18), Ui.dp(12), Ui.dp(18), Ui.dp(6));
         header.addView(Ui.tv(a, "设置", 21, Ui.TEXT, true));
-        TextView sub = Ui.tv(a, "填入 API Key 即可开会 · 所有请求从本机直连模型接口", 11, Ui.MUTED, false);
+        TextView sub = Ui.tv(a, "填入 API Key 或添加同一 Wi-Fi 下的电脑 · 请求直连模型接口", 11, Ui.MUTED, false);
         header.addView(sub);
         root.addView(header);
 
@@ -77,12 +77,16 @@ public class SettingsScreen extends Screen {
     private void render() {
         content.removeAllViews();
         buildThemeSection();
+        ComputerUi.renderSection(act, content, new Runnable() {
+            @Override public void run() { render(); }
+        });
         buildCustomSection();
         buildPluginSection();
         buildProvidersSection();
         buildHostSection();
         buildParamsSection();
         buildAboutSection();
+        Ui.staggerIn(content);
     }
 
     // ----------------------- 外观与主题 -----------------------

@@ -107,6 +107,7 @@ public class MainActivity extends Activity {
 
     public void selectTab(int idx) {
         if (currentTab == idx) return;
+        int prevTab = currentTab;
         currentTab = idx;
         for (int i = 0; i < tabBoxes.length; i++) {
             boolean on = i == idx;
@@ -119,9 +120,29 @@ public class MainActivity extends Activity {
         if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
         frame.addView(v);
         screens[idx].onShow();
+
+        // 页面方向性滑入 + 淡入
+        float dir = prevTab < 0 ? 0f : (idx > prevTab ? 1f : -1f);
+        v.animate().cancel();
+        v.setAlpha(0.35f);
+        v.setTranslationX(dir * Ui.dp(32));
+        v.animate().alpha(1f).translationX(0f).setDuration(250)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+
         final TextView activeIcon = tabIcons[idx];
-        activeIcon.setScaleX(0.72f); activeIcon.setScaleY(0.72f);
-        activeIcon.animate().scaleX(1f).scaleY(1f).setDuration(360).setInterpolator(new android.view.animation.OvershootInterpolator(3.5f)).start();
+        activeIcon.setScaleX(0.65f); activeIcon.setScaleY(0.65f);
+        activeIcon.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(3.5f)).start();
+        tabLabels[idx].setAlpha(0.3f);
+        tabLabels[idx].setTranslationY(Ui.dp(4));
+        tabLabels[idx].animate().alpha(1f).translationY(0f).setDuration(280).setInterpolator(new android.view.animation.OvershootInterpolator(1.8f)).start();
+        for (int i = 0; i < tabIcons.length; i++) {
+            if (i != idx) {
+                tabIcons[i].animate().cancel();
+                tabIcons[i].setScaleX(1f); tabIcons[i].setScaleY(1f);
+                tabLabels[i].animate().cancel();
+                tabLabels[i].setAlpha(1f); tabLabels[i].setTranslationY(0f);
+            }
+        }
     }
 
     private void applyWindowBars() {

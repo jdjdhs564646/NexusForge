@@ -104,6 +104,7 @@ public class FilesScreen extends Screen {
         } else {
             renderList();
         }
+        Ui.staggerIn(box);
     }
 
     // ----------------------- 项目列表 -----------------------

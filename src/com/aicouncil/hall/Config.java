@@ -23,7 +23,8 @@ public class Config {
     public JSONObject providers = new JSONObject(); // presetId -> {key, endpoint, models}
     public JSONArray members = new JSONArray();     // ["deepseek::deepseek-chat", "custom:xxx"]
     public String host = "";                        // "" = 自动（第一位议员）
-    public JSONArray customs = new JSONArray();     // [{id,name,protocol,endpoint,model,key}]
+    public JSONArray customs = new JSONArray();     // [{id,name,protocol,endpoint,model,key,pcId}]
+    public JSONArray computers = new JSONArray(); // 已添加的电脑节点 [{id,name,host,port,kind,key}]
     public double temperature = 0.7;
     public int maxTokens = 0;
     public int rounds = 2;
@@ -45,6 +46,8 @@ public class Config {
                 c.host = j.optString("host", "");
                 JSONArray cc = j.optJSONArray("customs");
                 if (cc != null) c.customs = cc;
+                JSONArray cm = j.optJSONArray("computers");
+                if (cm != null) c.computers = cm;
                 c.temperature = j.optDouble("temperature", 0.7);
                 c.maxTokens = j.optInt("maxTokens", 0);
                 c.rounds = j.optInt("rounds", 2);
@@ -62,6 +65,7 @@ public class Config {
             j.put("members", members);
             j.put("host", host == null ? "" : host);
             j.put("customs", customs);
+            j.put("computers", computers);
             j.put("temperature", temperature);
             j.put("maxTokens", maxTokens);
             j.put("rounds", rounds);
@@ -157,8 +161,14 @@ public class Config {
         m.protocol = "anthropic".equals(c.optString("protocol")) ? "anthropic" : "openai";
         m.endpoint = normalizeEndpoint(c.optString("endpoint", ""), m.protocol);
         m.apiKey = c.optString("key", "");
-        m.color = "#F59E0B";
-        m.mark = "自";
+        String pcId = c.optString("pcId", "");
+        if (pcId.length() > 0) {
+            m.color = ComputerHub.colorForPc(pcId);
+            m.mark = ComputerHub.shortModelMark(m.model);
+        } else {
+            m.color = "#F59E0B";
+            m.mark = "自";
+        }
         m.persona = "独立思考、视野开阔的与会专家。";
         m.extraHeadersJson = c.optString("headers", "");
         return m;

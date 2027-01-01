@@ -413,6 +413,7 @@ public class CouncilScreen extends Screen {
 
     private void updateStartBtn() {
         boolean running = act.engine.isRunning();
+        Ui.pulse(statusPill, running);
         if (running) {
             startBtn.setText("■ 停止议事");
             startBtn.setBackground(Ui.ripple(0xFF7F1D1D, 15, 0x55FFFFFF));
@@ -477,11 +478,11 @@ public class CouncilScreen extends Screen {
             if (s == null) return;
             List<Block> copy;
             synchronized (s.blocks) { copy = new ArrayList<Block>(s.blocks); }
-            for (Block b : copy) addBlockInternal(b);
+            for (Block b : copy) addBlockInternal(b, false);
         }
 
         void addBlock(Block b) {
-            addBlockInternal(b);
+            addBlockInternal(b, true);
         }
 
         void updateArtifact(Block b) {
@@ -489,24 +490,29 @@ public class CouncilScreen extends Screen {
             if (ah != null) ah.render();
         }
 
-        private void addBlockInternal(Block b) {
+        private void addBlockInternal(Block b, boolean animate) {
             switch (b.kind) {
                 case CouncilEngine.BLK_ARTIFACT: {
                     ArtifactHolder ah = new ArtifactHolder(b);
                     artifactHolders.put(b, ah);
                     timelineBox.addView(ah.box);
+                    if (animate) Ui.popIn(ah.box, 0);
                     scrollBottom();
                     break;
                 }
-                case CouncilEngine.BLK_STAGE:
-                    timelineBox.addView(stageView(b));
+                case CouncilEngine.BLK_STAGE: {
+                    View sv = stageView(b);
+                    timelineBox.addView(sv);
+                    if (animate) Ui.popIn(sv, 0);
                     break;
+                }
                 case CouncilEngine.BLK_SPEECH:
                 case CouncilEngine.BLK_HOST: {
                     if (b.speech == null) break;
                     SpeechHolder hd = new SpeechHolder(b.speech);
                     speeches.put(b.speech, hd);
                     timelineBox.addView(hd.card);
+                    if (animate) Ui.popIn(hd.card, 0);
                     hd.update();
                     break;
                 }
@@ -514,12 +520,16 @@ public class CouncilScreen extends Screen {
                     PlanHolder ph = new PlanHolder(b);
                     plans.put(b, ph);
                     timelineBox.addView(ph.card);
+                    if (animate) Ui.popIn(ph.card, 0);
                     ph.update();
                     break;
                 }
-                case CouncilEngine.BLK_FINAL:
-                    timelineBox.addView(finalView(b));
+                case CouncilEngine.BLK_FINAL: {
+                    View fv = finalView(b);
+                    timelineBox.addView(fv);
+                    if (animate) Ui.popIn(fv, 0);
                     break;
+                }
             }
         }
 
@@ -581,6 +591,7 @@ public class CouncilScreen extends Screen {
         final LinearLayout card;
         final TextView statusTv, bodyTv, thinkToggle, thinkTv, errTv, retryTv;
         boolean thinkOpen = false;
+        boolean celebrated = false;
         long lastRender = 0;
         String lastBody = null;
 
@@ -673,6 +684,13 @@ public class CouncilScreen extends Screen {
         void update() {
             lastRender = SystemClock.uptimeMillis();
             int st = sp.status;
+            Ui.pulse(statusTv, st == CouncilEngine.SP_STREAM);
+            if (st == CouncilEngine.SP_DONE && !celebrated) {
+                celebrated = true;
+                Ui.popBounce(card);
+            } else if (st != CouncilEngine.SP_DONE) {
+                celebrated = false;
+            }
             if (st == CouncilEngine.SP_WAIT) {
                 statusTv.setText("等待中");
                 statusTv.setTextColor(Ui.MUTED);
