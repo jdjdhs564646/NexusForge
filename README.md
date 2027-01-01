@@ -9,8 +9,42 @@
 
 > 🤖 **AI 创作声明**：本项目是一个**由 AI 生成代码的开源项目**——应用架构、Java 源码、本地 APK 编译引擎、插件系统与文档均**由 AI 助手（豆包）独立设计编写**，人类负责提出创意需求、选择名称与图标并验收。代码基于 MIT 开源协议授权。详见 [AI-AUTHORSHIP.md](AI-AUTHORSHIP.md)。
 
+<p align="center">
+  <a href="https://github.com/jdjdhs564646/NexusForge/releases/download/v2.4/NexusForge-v2.4.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E7%82%B9%E5%87%BB%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD%20APK%EF%BC%88v2.4%20%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%89-059669?style=for-the-badge&logo=android&logoColor=white" alt="一键下载 APK v2.4" height="46">
+  </a>
+  <br/>
+  <a href="https://github.com/jdjdhs564646/NexusForge/releases">查看全部历史版本与源码压缩包（GitHub Releases）</a>
+</p>
+
+> 💡 **安卓手机直接装**：点上方绿色按钮即可直接下载 `NexusForge-v2.4.apk`（无需电脑、无需安装 Android Studio）。安装后打开 App 即可开始多 AI 讨论；也支持填写你自己的 OpenAI / Claude / DeepSeek 等模型接口，或连接同一 Wi-Fi 电脑上的 Ollama / LM Studio。
+
+## 📸 界面预览
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/council.png" width="340" alt="议事厅主页与进入会议入口" /></td>
+    <td align="center"><img src="docs/screenshots/meeting.png" width="340" alt="进入会议实时群聊" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>议事厅主页</b>：顶部直达「进入会议」，多模型圆桌讨论</td>
+    <td align="center"><b>进入会议群聊</b>：拉模型进群、点名催进度、自动出原生 APK</td>
+  </tr>
+</table>
+
+---
+
+## 🚀 当前最新版 v2.4 新特性：进入会议（实时群聊模式）
+
+- **拉起群聊，点选模型拉进去**：从议事厅主页顶部渐变横幅进入会议群聊，勾选内置模型、自定义模型或电脑上的本地模型拉进群里一起干活。
+- **像微信群一样随时插话催进度**：底部内置「⚡ 催进度」「📦 马上做 APK」「📄 写出文件」「🎯 直接给结论」「🔍 自查一下」快捷按钮，还有「■ 打断」随时叫停 AI 发言。
+- **点名回复与主持人机制**：点成员头像只叫点名的人回复，点「全员」叫所有人；长按头像可指定群主持人（默认由主持人承接你的话，省 Token）或移出群聊。
+- **一键催做原生 APK，自动打包并弹出安装卡片**：AI 在群里用 `@@file` 写出源码后，自动在手机本地离线编译原生 APK（失败自动让 AI 修一次再编），编译成功在群里弹出可直接点击安装的 APK 卡片，文件卡片一键直达「文件工坊」。
+- **退回后台不中断**：切去文件页或回桌面，群里的讨论与编译仍在继续，随时回来接着看。
+
+
 ![Built by AI](https://img.shields.io/badge/Built%20by-AI%20%28Doubao%29-6C8CFF?style=for-the-badge)
-![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--34)-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white) # placeholder-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-100%25%20Native%20Java-1F2937?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)
 
