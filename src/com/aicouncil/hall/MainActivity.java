@@ -33,7 +33,8 @@ public class MainActivity extends Activity {
     public FileStore store;
     public CouncilEngine engine;
     private Screen[] screens;
-    private TextView[] tabIcons, tabLabels;
+    private IconView[] tabIcons;
+    private TextView[] tabLabels;
     private LinearLayout[] tabBoxes;
     private LinearLayout frame, navBar;
     private int currentTab = -1;
@@ -66,18 +67,16 @@ public class MainActivity extends Activity {
         root.addView(navBar, nlp);
 
         screens = new Screen[]{new CouncilScreen(this), new FilesScreen(this), new SettingsScreen(this)};
-        String[] icons = {"◎", "▤", "⚙"};
+        String[] icons = {"forum", "folder", "tune"};
         String[] labels = {"议事厅", "文件工坊", "模型与设置"};
-        tabIcons = new TextView[3]; tabLabels = new TextView[3]; tabBoxes = new LinearLayout[3];
+        tabIcons = new IconView[3]; tabLabels = new TextView[3]; tabBoxes = new LinearLayout[3];
         for (int i = 0; i < 3; i++) {
             final int idx = i;
             LinearLayout box = Ui.vbox(this);
             box.setGravity(Gravity.CENTER);
             box.setClickable(true);
             box.setFocusable(true);
-            TextView ic = Ui.tv(this, icons[i], 20, Ui.MUTED, false);
-            ic.setGravity(Gravity.CENTER);
-            ic.setPadding(0, Ui.dp(4), 0, 0);
+            IconView ic = new IconView(this).setIconPath(Icons.get(icons[i])).setColor(Ui.MUTED);
             TextView lb = Ui.tv(this, labels[i], 11, Ui.MUTED, false);
             lb.setGravity(Gravity.CENTER);
             box.addView(ic); box.addView(lb);
@@ -109,6 +108,13 @@ public class MainActivity extends Activity {
         if (installPid != null && installRel != null && !installPid.isEmpty()) {
             intent.removeExtra("install_pid"); intent.removeExtra("install_rel");
             ui.post(new Runnable() { @Override public void run() { installApk(installPid, installRel); } });
+        } else if (intent.getStringExtra("prefill_topic") != null) {
+            final String t = intent.getStringExtra("prefill_topic");
+            intent.removeExtra("prefill_topic");
+            ui.post(new Runnable() { @Override public void run() {
+                selectTab(TAB_COUNCIL);
+                if (screens[TAB_COUNCIL] instanceof CouncilScreen) ((CouncilScreen) screens[TAB_COUNCIL]).setTopic(t);
+            } });
         } else if (openPid != null && !openPid.isEmpty()) {
             intent.removeExtra("open_pid");
             ui.post(new Runnable() { @Override public void run() { openFilesTab(openPid); } });
@@ -137,7 +143,7 @@ public class MainActivity extends Activity {
         currentTab = idx;
         for (int i = 0; i < tabBoxes.length; i++) {
             boolean on = i == idx;
-            tabIcons[i].setTextColor(on ? Ui.ACCENT : Ui.MUTED);
+            tabIcons[i].setColor(on ? Ui.ACCENT : Ui.MUTED);
             tabLabels[i].setTextColor(on ? Ui.ACCENT : Ui.MUTED);
             tabBoxes[i].setBackground(on ? new android.graphics.drawable.InsetDrawable(Ui.round(Ui.alpha(Ui.ACCENT, Ui.DARK ? 38 : 30), 16), Ui.dp(10), Ui.dp(6), Ui.dp(10), Ui.dp(6)) : null);
         }
@@ -155,7 +161,7 @@ public class MainActivity extends Activity {
         v.animate().alpha(1f).translationX(0f).setDuration(250)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
 
-        final TextView activeIcon = tabIcons[idx];
+        final View activeIcon = tabIcons[idx];
         activeIcon.setScaleX(0.65f); activeIcon.setScaleY(0.65f);
         activeIcon.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(3.5f)).start();
         tabLabels[idx].setAlpha(0.3f);

@@ -10,14 +10,14 @@
 > 🤖 **AI 创作声明**：本项目是一个**由 AI 生成代码的开源项目**——应用架构、Java 源码、本地 APK 编译引擎、插件系统与文档均**由 AI 助手（豆包）独立设计编写**，人类负责提出创意需求、选择名称与图标并验收。代码基于 MIT 开源协议授权。详见 [AI-AUTHORSHIP.md](AI-AUTHORSHIP.md)。
 
 <p align="center">
-  <a href="https://github.com/jdjdhs564646/NexusForge/releases/download/v2.4/NexusForge-v2.4.apk">
-    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E7%82%B9%E5%87%BB%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD%20APK%EF%BC%88v2.4%20%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%89-059669?style=for-the-badge&logo=android&logoColor=white" alt="一键下载 APK v2.4" height="46">
+  <a href="https://github.com/jdjdhs564646/NexusForge/releases/download/v2.5/NexusForge-v2.5.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E7%82%B9%E5%87%BB%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD%20APK%EF%BC%88v2.5%20%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%89-059669?style=for-the-badge&logo=android&logoColor=white" alt="一键下载 APK v2.4" height="46">
   </a>
   <br/>
   <a href="https://github.com/jdjdhs564646/NexusForge/releases">查看全部历史版本与源码压缩包（GitHub Releases）</a>
 </p>
 
-> 💡 **安卓手机直接装**：点上方绿色按钮即可直接下载 `NexusForge-v2.4.apk`（无需电脑、无需安装 Android Studio）。安装后打开 App 即可开始多 AI 讨论；也支持填写你自己的 OpenAI / Claude / DeepSeek 等模型接口，或连接同一 Wi-Fi 电脑上的 Ollama / LM Studio。
+> 💡 **安卓手机直接装**：点上方绿色按钮即可直接下载 `NexusForge-v2.5.apk`（无需电脑、无需安装 Android Studio）。安装后打开 App 即可开始多 AI 讨论；也支持填写你自己的 OpenAI / Claude / DeepSeek 等模型接口，或连接同一 Wi-Fi 电脑上的 Ollama / LM Studio。
 
 ## 📸 界面预览
 
@@ -42,7 +42,15 @@
 ---
 
 
-## 🚀 当前最新版 v2.4 新特性：进入会议（实时群聊模式）
+## 🚀 v2.5 新特性：联网素材库 + 原生质感升级
+
+- **🌐 联网素材库（议事厅主页新增入口）**：无需额外 API Key，实时聚合 Bing 网页资料（配色规范、功能实现思路）、GitHub 开源项目参考与 Iconify 免费矢量图标素材库（带镜像与本地关键词联想兜底）。
+- **🤖 AI 自动联网查资料**：支持「自动联网」开关（默认开）。开启后，AI 在议事厅圆桌讨论或会议群聊接收需求前会自动联网检索真实外部素材并注入上下文。
+- **🎨 矢量图标直接生成纯 Java 绘制代码**：联网搜到的图标自动转成 SVG Path 路径，一键保存素材包即可生成独立可编译的 `src/SvgIconAssets.java`（纯 `android.graphics.Path` 绘制，零 `R.drawable` 资源依赖）。
+- **🎯 一键把素材发给 AI**：素材库搜索页支持「存入文件工坊」或一键把检索摘要发给当前会议群里的模型参考，也可直接填入议事厅议题。
+- **✨ 原生灵动与图标升级**：底部导航换用 Google Material Symbols 官方矢量图标；「进入会议」横幅新增流光扫光特效；会议群新增「正在打字发言」三点跳动提示；原生 APK 编译成功自动触发全屏撒花庆祝动效。
+
+## 历史版本：v2.4 进入会议（实时群聊模式）
 
 - **拉起群聊，点选模型拉进去**：从议事厅主页顶部渐变横幅进入会议群聊，勾选内置模型、自定义模型或电脑上的本地模型拉进群里一起干活。
 - **像微信群一样随时插话催进度**：底部内置「⚡ 催进度」「📦 马上做 APK」「📄 写出文件」「🎯 直接给结论」「🔍 自查一下」快捷按钮，还有「■ 打断」随时叫停 AI 发言。

@@ -199,10 +199,14 @@ public class CouncilScreen extends Screen {
         slp.setMargins(0, Ui.dp(12), 0, 0);
         card.addView(startBtn, slp);
 
-        LinearLayout banner = buildMeetingBanner(a);
+        View banner = buildMeetingBanner(a);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         blp.setMargins(0, 0, 0, Ui.dp(12));
         contentBox.addView(banner, 0, blp);
+        View matCard = buildMaterialBanner(a);
+        LinearLayout.LayoutParams mCardLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        mCardLp.setMargins(0, 0, 0, Ui.dp(12));
+        contentBox.addView(matCard, 1, mCardLp);
         contentBox.addView(card, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         timelineBox = Ui.vbox(a);
@@ -450,9 +454,12 @@ public class CouncilScreen extends Screen {
         });
     }
 
-    private LinearLayout buildMeetingBanner(final MainActivity a) {
+    private android.widget.FrameLayout buildMeetingBanner(final MainActivity a) {
+        android.widget.FrameLayout wrap = new android.widget.FrameLayout(a);
+        wrap.setBackground(Ui.gradRipple(0xFF0EA5E9, 0xFF7C3AED, 20));
+        wrap.addView(new FxViews.ShimmerView(a), new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout b = Ui.vbox(a);
-        b.setBackground(Ui.gradRipple(0xFF0EA5E9, 0xFF7C3AED, 20));
+        b.setBackgroundColor(Color.TRANSPARENT);
         b.setPadding(Ui.dp(16), Ui.dp(14), Ui.dp(16), Ui.dp(14));
         b.setElevation(Ui.dp(6));
         b.setClickable(true);
@@ -472,7 +479,39 @@ public class CouncilScreen extends Screen {
         arrow.setPadding(Ui.dp(8), 0, 0, 0);
         row.addView(col); row.addView(arrow);
         b.addView(row);
-        return b;
+        wrap.addView(b);
+        return wrap;
+    }
+
+    private View buildMaterialBanner(final MainActivity a) {
+        LinearLayout card = Ui.card(a);
+        card.setBackground(Ui.ripple(Ui.CARD, 20, Ui.alpha(0xFF14B8A6, 90)));
+        card.setPadding(Ui.dp(14), Ui.dp(12), Ui.dp(14), Ui.dp(12));
+        card.setClickable(true);
+        Ui.bouncy(card, 0.97f);
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { a.startActivity(new android.content.Intent(a, MaterialSearchActivity.class)); }
+        });
+        LinearLayout row = Ui.hbox(a);
+        IconView ic = new IconView(a).setIconPath(Icons.get("materials")).setColor(0xFF14B8A6);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(32), Ui.dp(32));
+        ilp.setMargins(0, 0, Ui.dp(11), 0);
+        row.addView(ic, ilp);
+        LinearLayout col = Ui.vbox(a);
+        col.setLayoutParams(Ui.lpw1());
+        col.addView(Ui.tv(a, "🌐 联网素材库 · 找资料与图标", 15, Ui.TEXT, true));
+        col.addView(Ui.tv(a, "AI 自动联网搜方案/开源参考/矢量图标", 11.5f, Ui.MUTED, false));
+        row.addView(col);
+        row.addView(Ui.tv(a, "›", 22, 0xFF14B8A6, true));
+        card.addView(row);
+        return card;
+    }
+
+    public void setTopic(String s) {
+        if (topicEt != null && s != null) {
+            topicEt.setText(s);
+            topicEt.setSelection(topicEt.getText().length());
+        }
     }
 
     @Override

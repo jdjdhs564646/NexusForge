@@ -79,6 +79,7 @@ public class CouncilEngine {
     }
 
     public static class Session {
+        String materialDigest = "";
         public String id, projectId, topic = "", extra = "";
         public int rounds = 2;
         public List<Member> members = new ArrayList<Member>();
@@ -214,6 +215,11 @@ public class CouncilEngine {
     // ======================= 主流程 =======================
 
     private void runSession(Session s) {
+        try {
+            if (appCtx != null && WebMaterialHub.isAutoSearch(appCtx) && s.topic != null && s.topic.trim().length() >= 4) {
+                s.materialDigest = WebMaterialHub.fetchDigestCachedSync(appCtx, s.topic.trim(), 8000);
+            }
+        } catch (Throwable ignored) { }
         // 1) 多轮讨论
         for (int r = 1; r <= s.rounds; r++) {
             if (aborted) { stopSession(s); return; }
@@ -906,6 +912,7 @@ public class CouncilEngine {
                 if (p.prompt != null && !p.prompt.trim().isEmpty()) sb.append("\n\n【挂载插件 · ").append(p.name).append("】\n").append(p.prompt);
             }
         }
+        if (s.materialDigest != null && !s.materialDigest.isEmpty()) sb.append("\n\n").append(s.materialDigest);
         return sb.toString();
     }
 

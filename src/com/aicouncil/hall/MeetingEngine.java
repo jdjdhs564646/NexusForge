@@ -64,6 +64,7 @@ public class MeetingEngine {
     public final List<ChatMsg> items = new ArrayList<ChatMsg>();
     public final List<Member> members = new ArrayList<Member>();
     public String projectId = "", topic = "", hostKey = "";
+    public volatile String extraMaterialContext = "";
 
     private final ExecutorService pool = Executors.newFixedThreadPool(2);
     private final Set<AiClient.Handle> handles = Collections.newSetFromMap(new ConcurrentHashMap<AiClient.Handle, Boolean>());
@@ -194,6 +195,12 @@ public class MeetingEngine {
         if (text == null || text.trim().isEmpty()) return;
         String cleanText = text.trim();
         if (!skipBubble) addChatText("user", cleanText, "群主");
+        if (WebMaterialHub.isAutoSearch(appCtx) && cleanText.length() >= 6) {
+            String qKey = cleanText.length() > 40 ? cleanText.substring(0, 40) : cleanText;
+            String cached = WebMaterialHub.peekCachedDigest(qKey);
+            if (cached != null) extraMaterialContext = cached;
+            else WebMaterialHub.prefetchAsync(appCtx, qKey);
+        }
 
         List<Member> targets = resolveTargets(targetKeys);
         if (targets.isEmpty()) {
@@ -527,7 +534,7 @@ public class MeetingEngine {
         }
 
         JSONArray out = new JSONArray();
-        out.put(msg("system", groupSysPrompt(self)));
+        out.put(msg("system", groupSysPrompt(self) + (extraMaterialContext.isEmpty() ? "" : "\n\n" + extraMaterialContext)));
         for (String[] m : merged) out.put(msg(m[0], m[1]));
         return out;
     }

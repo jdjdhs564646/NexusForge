@@ -33,6 +33,9 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
 
     private static MeetingEngine sEngine;
     private MeetingEngine engine;
+    private LinearLayout typingBar;
+    private final Set<MeetingEngine.ChatMsg> celebratedApks = java.util.Collections.newSetFromMap(new IdentityHashMap<MeetingEngine.ChatMsg, Boolean>());
+    public static MeetingEngine getSharedEngine() { return sEngine; }
 
     private LinearLayout chatBox, memberStrip, quickRow;
     private ScrollView chatScroll;
@@ -95,6 +98,15 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
         filesBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openProjectFiles(); } });
         topBar.addView(filesBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        TextView matBtn = Ui.pillBtn(this, "素材", 0xFF8B5CF6);
+        matBtn.setPadding(Ui.dp(10), Ui.dp(7), Ui.dp(10), Ui.dp(7));
+        matBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            startActivity(new Intent(MeetingActivity.this, MaterialSearchActivity.class).putExtra("from_meeting", true));
+        } });
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mlp.setMargins(Ui.dp(6), 0, 0, 0);
+        topBar.addView(matBtn, mlp);
+
         TextView pullBtn = Ui.pillBtn(this, "拉人", 0xFF06B6D4);
         pullBtn.setPadding(Ui.dp(10), Ui.dp(7), Ui.dp(10), Ui.dp(7));
         pullBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openPullDialog(); } });
@@ -137,6 +149,15 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
         LinearLayout bottom = Ui.vbox(this);
         bottom.setBackgroundColor(Ui.CARD);
         bottom.setElevation(Ui.dp(10));
+
+        typingBar = Ui.hbox(this);
+        typingBar.setPadding(Ui.dp(14), Ui.dp(4), Ui.dp(14), Ui.dp(0));
+        TextView tl = Ui.tv(this, "群里有 AI 正在打字发言", 11, Ui.SUB, false);
+        FxViews.TypingDotsView dots = new FxViews.TypingDotsView(this);
+        typingBar.addView(tl);
+        typingBar.addView(dots, new LinearLayout.LayoutParams(Ui.dp(30), Ui.dp(20)));
+        typingBar.setVisibility(View.GONE);
+        bottom.addView(typingBar);
 
         HorizontalScrollView qhs = new HorizontalScrollView(this);
         qhs.setHorizontalScrollBarEnabled(false);
@@ -257,6 +278,19 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
             lp.setMargins(0, 0, Ui.dp(7), 0);
             quickRow.addView(chip, lp);
         }
+
+        TextView matChip = Ui.tv(this, "🌐 搜素材", 12, 0xFF8B5CF6, true);
+        matChip.setPadding(Ui.dp(11), Ui.dp(7), Ui.dp(11), Ui.dp(7));
+        matChip.setBackground(Ui.rippleStroke(Ui.BTN_GHOST_BG, 14, Ui.BTN_GHOST_LINE, Ui.alpha(0xFF8B5CF6, 60)));
+        Ui.bouncy(matChip);
+        matChip.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MeetingActivity.this, MaterialSearchActivity.class).putExtra("from_meeting", true));
+            }
+        });
+        LinearLayout.LayoutParams mclp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mclp.setMargins(0, 0, Ui.dp(7), 0);
+        quickRow.addView(matChip, mclp);
 
         stopBtn = Ui.tv(this, "■ 打断", 12, Color.WHITE, true);
         stopBtn.setPadding(Ui.dp(12), Ui.dp(7), Ui.dp(12), Ui.dp(7));
@@ -764,7 +798,15 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
 
     // ================= MeetingEngine.Listener（主线程回调） =================
 
+    private void maybeCelebrate(MeetingEngine.ChatMsg m) {
+        if ("apk".equals(m.type) && "ok".equals(m.statusKey) && !celebratedApks.contains(m)) {
+            celebratedApks.add(m);
+            FxViews.burst(this);
+        }
+    }
+
     @Override public void onMsgAdded(MeetingEngine.ChatMsg m) {
+        maybeCelebrate(m);
         if (vhMap.isEmpty() && chatBox.getChildCount() > 0) {
             chatBox.removeAllViews();
         }
@@ -774,6 +816,7 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
     }
 
     @Override public void onMsgUpdated(MeetingEngine.ChatMsg m) {
+        maybeCelebrate(m);
         ViewHolder vh = vhMap.get(m);
         if (vh != null) {
             bindView(vh, m);
@@ -798,6 +841,7 @@ public class MeetingActivity extends Activity implements MeetingEngine.Listener 
 
     private void refreshBusyUi() {
         if (stopBtn != null) stopBtn.setVisibility(engine.isRunning() ? View.VISIBLE : View.GONE);
+        if (typingBar != null) typingBar.setVisibility(engine.isRunning() ? View.VISIBLE : View.GONE);
         refreshMemberStripSub();
     }
 }
