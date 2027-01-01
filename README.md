@@ -34,6 +34,14 @@
 
 ---
 
+
+## ✨ 项目简介
+
+**智创聚核** 是一款纯原生 Java 编写的 Android 多 AI 议事协作工具：**让一群 AI 坐在一起互相讨论，替你分工产出成批文件，甚至当场在手机上编译出一个可安装的原生 APK**。全程不依赖 WebView，不是网页套壳。
+
+---
+
+
 ## 🚀 当前最新版 v2.4 新特性：进入会议（实时群聊模式）
 
 - **拉起群聊，点选模型拉进去**：从议事厅主页顶部渐变横幅进入会议群聊，勾选内置模型、自定义模型或电脑上的本地模型拉进群里一起干活。
@@ -41,16 +49,6 @@
 - **点名回复与主持人机制**：点成员头像只叫点名的人回复，点「全员」叫所有人；长按头像可指定群主持人（默认由主持人承接你的话，省 Token）或移出群聊。
 - **一键催做原生 APK，自动打包并弹出安装卡片**：AI 在群里用 `@@file` 写出源码后，自动在手机本地离线编译原生 APK（失败自动让 AI 修一次再编），编译成功在群里弹出可直接点击安装的 APK 卡片，文件卡片一键直达「文件工坊」。
 - **退回后台不中断**：切去文件页或回桌面，群里的讨论与编译仍在继续，随时回来接着看。
-
-
-![Built by AI](https://img.shields.io/badge/Built%20by-AI%20%28Doubao%29-6C8CFF?style=for-the-badge)
-![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white) # placeholder-3DDC84?style=for-the-badge&logo=android&logoColor=white)
-![UI](https://img.shields.io/badge/UI-100%25%20Native%20Java-1F2937?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)
-
-**智创聚核** 是一款纯原生 Java 编写的 Android 多 AI 议事协作工具：**让一群 AI 坐在一起互相讨论，替你分工产出成批文件，甚至当场在手机上编译出一个可安装的原生 APK**。全程不依赖 WebView，不是网页套壳。
-
----
 
 
 ## v2.3 新特性
