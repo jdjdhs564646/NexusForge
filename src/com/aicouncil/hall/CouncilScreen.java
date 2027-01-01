@@ -66,7 +66,7 @@ public class CouncilScreen extends Screen {
         header.setPadding(Ui.dp(18), Ui.dp(12), Ui.dp(18), Ui.dp(6));
         LinearLayout titleCol = Ui.vbox(a);
         titleCol.setLayoutParams(Ui.lpw1());
-        TextView title = Ui.tv(a, "AI 议事厅", 21, Ui.TEXT, true);
+        TextView title = Ui.tv(a, "智创聚核", 21, Ui.TEXT, true);
         TextView subtitle = Ui.tv(a, "多模型圆桌 · 讨论 · 分工 · 原生 APK · 插件", 11, Ui.MUTED, false);
         titleCol.addView(title);
         titleCol.addView(subtitle);
@@ -876,7 +876,7 @@ public class CouncilScreen extends Screen {
             card.setBackground(Ui.round(Ui.CARD, 20, "apk".equals(sk) ? Ui.alpha(Ui.GREEN, 150) : Ui.alpha(Ui.ACCENT2, 110), 1));
             actions.removeAllViews();
             Session sess = act.engine.session();
-            final String pid = sess != null ? sess.projectId : null;
+            final String pid = b.projectId != null && !b.projectId.isEmpty() ? b.projectId : (sess != null ? sess.projectId : null);
             if ("apk".equals(sk) && b.path != null && pid != null) {
                 final String rel = b.path;
                 TextView inst = Ui.primaryBtn(act, "安装 APK 到手机");

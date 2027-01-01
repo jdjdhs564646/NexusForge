@@ -1,31 +1,101 @@
-# AI 议事厅 v2.0（纯原生 Android）
+# 智创聚核（ZhiChuangJuHe）
 
-纯 Java 原生 View 开发（无 WebView、无网页套壳、无第三方 App 框架），minSdk 24（Android 7.0）～ targetSdk 34（Android 14）。
+> 🤖 **AI 创作声明**：本项目是一个**由 AI 生成代码的开源项目**——应用架构、Java 源码、本地 APK 编译引擎、插件系统与文档均**由 AI 助手（豆包）独立设计编写**，人类负责提出创意需求、选择名称与图标并验收。代码基于 MIT 开源协议授权。详见 [AI-AUTHORSHIP.md](AI-AUTHORSHIP.md)。
 
-## 核心能力
-1. **多模型议会 + 自定义模型**：13 家预设接口 + 自定义 OpenAI / Anthropic 兼容接口（Key、模型 ID、温度、自定义 Header、自动拉取 `/models` 列表、连接测试）。多个 AI 围绕议题多轮互相讨论，主持人汇总方案，分工用 `@@file` 产出大量文件。
-2. **原生 APK 工厂（让 AI 直接造原生 App）**：
-   - 启用「原生 APK 工厂」插件后，议员编写 `apk.json` + 纯 Java Activity 源码（`src/包路径/*.java`）。
-   - App 在手机本机进程内完成编译打包：**ECJ 4.6.1 编译 `.java` -> `.class` → D8 转 `classes.dex`（`D8.run` 不杀进程）→ 纯 Java 生成二进制 AXML 清单 → 4 字节对齐 ZIP 打包（dex STORED）→ APK Signature Scheme v2 签名**。
-   - 编译报错会自动回喂编码议员修复源码并重试（最多 3 轮编译），也可以手动点「重新编译源码生成 APK」。产出的 `.apk` 可一键调起系统安装器安装或分享。
-   - 预置签名密钥仅用于内部测试分发（CN=AI Council Generated App）。
-3. **插件系统**（模型与设置 → 插件中心）：
-   - 内置：原生 APK 工厂（默认开）、PDF 报告导出（默认开，系统 `PdfDocument` 原生绘制）、工程级代码交付、深度调研报告。
-   - 支持新建/编辑自定义提示词规则插件、开关启停、JSON 导入（粘贴文本或手机文件选择）、JSON 导出/分享/复制剪贴板。
-   - 议事页可按本次议题单独勾选启用插件。
-4. **兼容性与 Bug 修复**：
-   - 修复设置页添加自定义模型弹窗、服务商配置弹窗的重复 `addView` 闪退。
-   - SSE 跨行数据/无空行断包/BOM/多段 content 数组/reasoning 字段兼容；HTTP 429/5xx 指数退避重试；`temperature` / `max_tokens` 参数不被模型支持时自动降级重试；非流式回退。
-   - 旋转屏幕/深色模式切换不再中断后台议事与 APK 编译；返回键支持后台继续运行；`.apk` 正确 MIME 与图标预览；ZIP/目录导出排除内部 `meta.json`；安全 FileProvider URI 授权；Android 8+ 未知来源安装权限引导。
-5. **安全提示**：本地生成的原生 APK 使用内置通用测试证书签名，仅适合个人使用与内部分享测试。
+![Built by AI](https://img.shields.io/badge/Built%20by-AI%20%28Doubao%29-6C8CFF?style=for-the-badge)
+![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--34)-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![UI](https://img.shields.io/badge/UI-100%25%20Native%20Java-1F2937?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)
 
-## 本地构建（电脑端）
-- 需要 Android SDK（platforms;android-34，build-tools;34.0.0）与 JDK 17。
-- 执行 `./build.sh`（自动从 SDK 取 `d8.jar` 与 `aapt2/zipalign/apksigner`，缺少 `libs/ecj.jar` 时自动从 Maven 下载）。
-- `assets/android_tool.dat` 为剥离了 `Code` 属性并 gzip 压缩的 `android.jar`，用于手机端 ECJ/D8 的类路径解析，必须保留在 `assets/` 下。
+**智创聚核** 是一款纯原生 Java 编写的 Android 多 AI 议事协作工具：**让一群 AI 坐在一起互相讨论，替你分工产出成批文件，甚至当场在手机上编译出一个可安装的原生 APK**。全程不依赖 WebView，不是网页套壳。
 
-## v2.1 界面与主题更新
-- **灵动按键**：所有主按钮、次级按钮、胶囊按钮与标签圆点均带按压缩放（0.92 倍回弹）与 Overshoot 弹性插值回弹动画、涟漪波纹、按压缩影与微阴影抬升。
-- **颜色跟随系统**：支持「跟随系统 / 深色 / 浅色」三种外观模式，切换系统深色浅色会自动即时换肤且不中断正在进行的议会（引擎静态保活）。
-- **Material You 动态取色**：Android 12+（API 31+）自动读取系统 `system_accent1_*` 与 `system_neutral*` 颜色，界面主色调、背景与按键颜色随用户手机壁纸自动变化；也可在「模型与设置 → 外观与灵动配色」关闭系统取色并自选 7 种强调色。
-- **GitHub 开源工作流**：`.github/workflows/build-apk.yml` 已配置 GitHub Actions 云端自动构建 APK（不会提交本地签名密钥，使用构建时自动生成的临时密钥）。
+---
+
+## ✨ 核心特性
+
+### 1. 多模型圆桌议会 + 自定义模型
+- 13 家预置服务商（OpenAI、Anthropic、DeepSeek、通义千问、Kimi、智谱、豆包、Gemini、OpenRouter、Ollama 等）一键填入。
+- **独立自定义模型**：支持任意 OpenAI Chat Completions 或 Anthropic Messages 兼容接口，自定义 Base URL、API Key、模型 ID、协议、请求头与温度；支持一键拉取远端 `/models` 列表并多选填入。
+- 多议员并行发言（并发数 1–3 可调）、多轮交叉讨论、主持人汇总方案并拆分 `@@file` 文件任务，多 AI 同时写代码与文档。
+
+### 2. 原生 APK 工厂：在手机上直接造原生 APK
+启用「原生 APK 工厂」插件后，议员讨论并编写纯 Java Android 源码（`apk.json` + `src/包路径/*.java`），随后**在你手机本地、离线、无 Root 地完成**：
+
+```
+Java 源码 ──► ECJ 4.6.1 进程内编译 (.class)
+          ──► D8 进程内转换 (classes.dex，使用 D8.run 异常模式不杀进程)
+          ──► 纯 Java 生成二进制 AXML 清单 (AndroidManifest.xml)
+          ──► 4 字节对齐 ZIP 打包 (dex STORED)
+          ──► APK Signature Scheme v2 签名
+          ──► 可安装的 <应用名>.apk
+```
+
+- 编译失败会把报错和源码摘要自动回喂给编码议员重写并重新编译（最多 3 轮编译、2 次 AI 自动修复）。
+- 议事时间线实时显示构建进度卡片，产出后一键 **安装 APK 到手机 / 分享安装包**；也可点「重新编译源码生成 APK」。
+- 兼容要求：App 本体支持 Android 7.0+（API 24）；手机本地编译功能需要 Android 8.0+（API 26）。
+
+### 3. 插件系统（可扩展的产出能力）
+在「模型与设置 → 插件中心」管理插件，也可在议事页按议题勾选启用：
+- **原生 APK 工厂**（内置，默认开启）
+- **PDF 报告导出**（内置，默认开启，系统 `android.graphics.pdf.PdfDocument` 原生排版中文 PDF）
+- **工程级代码交付 / 深度调研报告**（内置规则插件，默认关闭，可开启）
+- **自定义规则插件**：自由编写注入给议员的提示词规则（规定交付格式、文风、附加文件等），支持 JSON 粘贴导入、从手机文件导入、导出分享或复制到剪贴板。
+
+### 4. 灵动 UI 与系统跟随配色
+- **灵动按键**：按压缩放（0.92）+ Overshoot 弹性回弹插值 + 涟漪波纹 + 阴影抬升；输入框聚焦高亮主题色边框；底部导航胶囊选中态与图标弹跳。
+- **跟随系统颜色**：支持跟随系统深浅色 / 强制深色 / 强制浅色，切换不中断后台正在进行的议会。
+- **Material You 动态取色**（Android 12+）：读取系统 `system_accent1_*` 与 `system_neutral*` 调色板，主题与按键色随壁纸变化；也可自选 7 种预设强调色。
+
+### 5. 兼容性设计
+- SSE 跨行事件、无空行网关断包、UTF-8 BOM、多段 `content` 数组、思考过程字段（`reasoning_content` / `thinking_delta`）解析。
+- 非流式 JSON 回退（接口返回普通 JSON 时不会被误判为 SSE）、429/5xx 退避重试、推理模型不支持 `temperature`/`max_tokens` 参数时自动降级重试。
+- 兼容 FileProvider（`content://`）分享与安装授权、Android 8+ 未知来源安装权限引导、Android 11+ `queries` 包可见性、SAF 文件夹导出与 ZIP 分享。
+
+---
+
+## 📂 目录结构
+
+```
+aicouncil/
+├── AndroidManifest.xml
+├── build.sh                      # 手工工具链一键构建脚本（aapt2/javac/d8/zipalign/apksigner）
+├── assets/android_tool.dat       # 精简并 gzip 压缩的 android.jar（供手机本地编译类路径解析）
+├── libs/ecj.jar                  # Eclipse Java 编译器（首次构建自动下载）
+├── src/com/aicouncil/hall/
+│   ├── MainActivity.java         # 原生容器、APK 安装与文件打开入口
+│   ├── CouncilScreen.java        # 议事页（插件勾选、实时时间线、APK 构建卡片）
+│   ├── CouncilEngine.java        # 议事编排、SSE 发言、@@file 解析、APK 自动修复循环
+│   ├── AiClient.java             # HttpURLConnection 流式客户端（OpenAI / Anthropic）
+│   ├── Ui.java                   # 主题调色板（Material You）、灵动按键与组件工厂
+│   ├── SettingsScreen.java       # 自定义模型、服务商配置、外观主题、参数兼容设置
+│   ├── PluginUi.java             # 插件中心 UI 与 JSON 导入导出
+│   ├── apk/                      # 手机本地原生 APK 编译工具链（纯 Java）
+│   │   ├── LocalApkBuilder.java
+│   │   ├── AxlWriter.java        # 二进制 AndroidManifest 生成器
+│   │   ├── ApkZip.java           # 4 字节对齐 ZIP 打包
+│   │   ├── V2Signer.java         # APK v2 签名方案实现
+│   │   └── SignerKey.java        # 内置测试签名密钥（正式发布请自行替换）
+│   └── plugin/                   # 插件接口、内置插件管理器与原生 PDF 导出
+└── res/                          # 图标、字符串与 Adaptive Icon 配置
+```
+
+## 🛠 从源码构建
+
+### 方式 A：本地电脑一键脚本（无需 Android Studio）
+依赖：JDK 17、Android SDK（`platforms;android-34` 和 `build-tools;34.0.0`）、Python 3。
+
+```bash
+export ANDROID_HOME=/path/to/your/android-sdk
+./build.sh
+# 生成安装包：dist/智创聚核.apk
+```
+
+### 方式 B：GitHub Actions 自动构建
+本仓库已内置 `.github/workflows/build-apk.yml`。推送到 GitHub 后自动在云端构建，并在 Actions 运行详情页提供 `ZhiChuangJuHe-APK` 安装包下载。
+
+## ⚠️ 安全与免责声明
+- 本地编译出的原生 APK 使用项目内置的通用测试证书签名，仅适合个人使用与测试分发；如需正式上架请自行替换签名密钥。
+- 本软件包含在本地编译并执行用户输入生成代码的功能，请以测试方式运行生成应用。作者不对模型生成代码的行为承担责任。
+
+## License
+MIT License — 见 [LICENSE](LICENSE)。

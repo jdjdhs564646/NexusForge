@@ -71,6 +71,7 @@ public class CouncilEngine {
     public static class Block {
         public int kind;
         public String title, sub;
+        public String projectId;
         public Speech speech;
         public String planProject, planSummary;
         public List<Task> tasks;
@@ -390,6 +391,7 @@ public class CouncilEngine {
         addStage(s, "插件执行 · 原生 APK 工厂", "在本机完成 Java 编译、DEX 转换、打包与签名，不经过任何网页技术");
         Block ab = new Block();
         ab.kind = BLK_ARTIFACT;
+        ab.projectId = s.projectId;
         ab.statusKey = "building";
         ab.title = "正在准备原生 APK 源码";
         ab.sub = "检查项目里的 Java 工程文件…";
@@ -456,14 +458,18 @@ public class CouncilEngine {
     }
 
     /** 手动重新编译已存在的源码（不重新调用 AI）。 */
+    private static final java.util.concurrent.atomic.AtomicBoolean RECOMPILE_BUSY = new java.util.concurrent.atomic.AtomicBoolean(false);
+
     public void retryCompileOnly(final Block ab) {
         if (isRunning() || ab == null) return;
+        if (!RECOMPILE_BUSY.compareAndSet(false, true)) return;
         Thread th = new Thread(new Runnable() {
             @Override public void run() {
                 Session s = session;
-                if (s == null) return;
+                String pid = ab.projectId != null && !ab.projectId.isEmpty() ? ab.projectId : (s != null ? s.projectId : null);
                 try {
-                    File projDir = store.projectDir(s.projectId);
+                    if (pid == null) { RECOMPILE_BUSY.set(false); return; }
+                    File projDir = store.projectDir(pid);
                     ab.statusKey = "building"; ab.title = "正在重新编译原生 APK"; ab.sub = "本地编译中…";
                     notifyBlockUpdated(ab);
                     LocalApkBuilder.Result r = LocalApkBuilder.build(appCtx, projDir, new LocalApkBuilder.Progress() {
@@ -475,7 +481,9 @@ public class CouncilEngine {
                 } catch (Throwable t) {
                     ab.statusKey = "error"; ab.title = "编译仍未通过";
                     ab.sub = cut(String.valueOf(t.getMessage()).replaceAll("\\s+", " "), 150);
-                    try { store.saveFile(s.projectId, "APK编译日志.txt", String.valueOf(t.getMessage())); } catch (Exception ignored) { }
+                    try { store.saveFile(pid, "APK编译日志.txt", String.valueOf(t.getMessage())); } catch (Exception ignored) { }
+                } finally {
+                    RECOMPILE_BUSY.set(false);
                 }
                 notifyBlockUpdated(ab);
             }
@@ -523,7 +531,11 @@ public class CouncilEngine {
             for (String[] f : files) {
                 try {
                     String p = FileStore.sanitize(f[0]);
-                    if ("apk.json".equalsIgnoreCase(p) || p.endsWith("/apk.json")) p = "apk.json";
+                    if ("apk.json".equalsIgnoreCase(p) || p.toLowerCase(Locale.ROOT).endsWith("/apk.json")) {
+                        p = "apk.json";
+                        String jt = f[1].trim();
+                        if (!jt.startsWith("{")) continue; // 避免非 JSON 内容覆盖有效配置
+                    }
                     store.saveFile(s.projectId, p, f[1]);
                 } catch (Exception ignored) { }
             }
@@ -586,7 +598,7 @@ public class CouncilEngine {
 
     private Block addArtifact(Session s, String key, String title, String sub, String path) {
         Block b = new Block();
-        b.kind = BLK_ARTIFACT; b.statusKey = key; b.title = title; b.sub = sub; b.path = path;
+        b.kind = BLK_ARTIFACT; b.projectId = s.projectId; b.statusKey = key; b.title = title; b.sub = sub; b.path = path;
         synchronized (s.blocks) { s.blocks.add(b); }
         notifyBlockAdded(b);
         return b;
@@ -1155,7 +1167,7 @@ public class CouncilEngine {
                     content.append(cur).append('\n');
                     i++;
                 }
-                String c = trimTrailingFence(content.toString());
+                String c = cleanBlockContent(content.toString());
                 if (!path.isEmpty() && !c.trim().isEmpty()) out.add(new String[]{path, c});
                 continue;
             }
@@ -1199,6 +1211,30 @@ public class CouncilEngine {
         int sp = s.indexOf("  ");
         if (sp > 0) s = s.substring(0, sp).trim();
         return s;
+    }
+
+    /** 剥掉模型在 @@file 块内额外包裹的 ```java / ```json 围栏与 BOM，保留内部真实代码。 */
+    public static String cleanBlockContent(String raw) {
+        if (raw == null) return "\n";
+        String s = raw.replace("\uFEFF", "").replace("\r\n", "\n").replace('\r', '\n');
+        String[] ls = s.split("\n", -1);
+        int start = 0, end = ls.length;
+        boolean openedFence = false;
+        while (start < end && ls[start].trim().isEmpty()) start++;
+        if (start < end && ls[start].trim().startsWith("```")) {
+            openedFence = true; start++;
+        }
+        while (end > start && ls[end - 1].trim().isEmpty()) end--;
+        if (end > start) {
+            String last = ls[end - 1].trim();
+            if (last.equals("```") || last.equals("````")) end--;
+        } else if (openedFence) {
+            end = start;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int k = start; k < end; k++) sb.append(ls[k]).append('\n');
+        if (sb.length() == 0) return "\n";
+        return sb.toString();
     }
 
     private static String trimTrailingFence(String content) {

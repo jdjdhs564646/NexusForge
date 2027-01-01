@@ -34,6 +34,7 @@ public class SafExport {
         File[] fs = dir.listFiles();
         if (fs == null) return 0;
         for (File f : fs) {
+            if (f.getName().startsWith(".")) continue;
             if (f.isDirectory()) {
                 Uri sub = null;
                 try {

@@ -1,12 +1,37 @@
 #!/bin/bash
+# 智创聚核 · 纯原生 Android 手工工具链构建脚本（无 Gradle / 无 WebView）
+# 兼容 macOS / Linux / GitHub Actions：自动探测 SDK 与 JDK，也可通过环境变量覆盖。
 set -e
-SDK=${ANDROID_HOME:-/home/user/android-sdk}
-BT=$SDK/build-tools/34.0.0
-AJAR=$SDK/platforms/android-34/android.jar
-export JAVA_HOME=${JAVA_HOME:-/home/user/jdk17}
-export PATH=$JAVA_HOME/bin:$BT:$PATH
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
 
-cd "$(dirname "$0")"
+if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME" ]; then
+  SDK="$ANDROID_HOME"
+elif [ -d "$HOME/Library/Android/sdk" ]; then
+  SDK="$HOME/Library/Android/sdk"
+elif [ -d "$HOME/Android/Sdk" ]; then
+  SDK="$HOME/Android/Sdk"
+elif [ -d "/home/user/android-sdk" ]; then
+  SDK="/home/user/android-sdk"
+else
+  echo "未找到 Android SDK，请设置 ANDROID_HOME 环境变量" >&2; exit 1
+fi
+
+BT="$SDK/build-tools/34.0.0"
+if [ ! -x "$BT/aapt2" ]; then
+  echo "缺少 build-tools;34.0.0，请先用 sdkmanager 安装" >&2; exit 1
+fi
+AJAR="$SDK/platforms/android-34/android.jar"
+if [ ! -f "$AJAR" ]; then
+  echo "缺少 platforms;android-34" >&2; exit 1
+fi
+
+if [ -z "$JAVA_HOME" ] && [ -d "/home/user/jdk17" ]; then
+  export JAVA_HOME=/home/user/jdk17
+fi
+if [ -n "$JAVA_HOME" ]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
+export PATH="$BT:$PATH"
+
 mkdir -p libs
 if [ ! -f libs/ecj.jar ]; then
   curl -fSL https://repo1.maven.org/maven2/org/eclipse/jdt/core/compiler/ecj/4.6.1/ecj-4.6.1.jar -o libs/ecj.jar
@@ -16,7 +41,7 @@ if [ ! -f libs/d8.jar ]; then
 fi
 
 rm -rf build/gen build/classes build/dex build/unsigned.apk build/aligned.apk build/res.zip
-mkdir -p build/gen build/classes build/dex
+mkdir -p build/gen build/classes build/dex dist
 
 echo "[1/6] aapt2 compile & link (with assets)"
 $BT/aapt2 compile --dir res -o build/res.zip
@@ -50,12 +75,13 @@ if [ ! -f build/aicouncil.jks ]; then
   keytool -genkeypair -v -keystore build/aicouncil.jks -alias aicouncil \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass aicouncil123 -keypass aicouncil123 \
-    -dname "CN=AI Council, OU=AI Council, O=AICouncil, L=Beijing, C=CN" >/dev/null 2>&1
+    -dname "CN=ZhiChuangJuHe, OU=Apps, O=AICouncil, L=Beijing, C=CN" >/dev/null 2>&1
 fi
 
 echo "[6/6] apksigner"
-OUT="/home/user/Doubao/chats/38463215975532546/AI议事厅-v2.1.apk"
+OUT="$ROOT/dist/智创聚核.apk"
 $BT/apksigner sign --ks build/aicouncil.jks --ks-pass pass:aicouncil123 --key-pass pass:aicouncil123 --out "$OUT" build/aligned.apk
+rm -f "$OUT.idsig"
 $BT/apksigner verify --print-certs "$OUT" | head -5
 $BT/zipalign -c -p 4 "$OUT" && echo "zipalign OK"
 ls -lh "$OUT"

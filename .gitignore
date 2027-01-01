@@ -11,3 +11,8 @@ build/
 *.jks
 *.keystore
 libs/d8.jar
+
+# 打包输出目录与发布产物
+dist/
+*.apk
+*.idsig

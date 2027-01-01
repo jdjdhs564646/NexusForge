@@ -122,6 +122,7 @@ public class PreviewDialog {
             }
         } else {
             String text = act.store.readFile(projectIdF, rel, 60000);
+            if (text != null && text.startsWith("\uFEFF")) text = text.substring(1);
             android.widget.ScrollView sv = new android.widget.ScrollView(act);
             TextView tv = Ui.tv(act, "", 13, Ui.TEXT, false);
             tv.setText(Md.render(text));

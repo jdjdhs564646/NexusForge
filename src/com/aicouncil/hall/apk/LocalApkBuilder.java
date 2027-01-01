@@ -74,7 +74,16 @@ public class LocalApkBuilder {
         return jar;
     }
 
+    private static final Object BUILD_LOCK = new Object();
+
+    /** 进程级串行锁：防止并发构建互相覆盖 System.err / tmpdir 或误删临时目录。 */
     public static Result build(Context ctx, File projectDir, Progress progress) throws Exception {
+        synchronized (BUILD_LOCK) {
+            return buildLocked(ctx, projectDir, progress);
+        }
+    }
+
+    private static Result buildLocked(Context ctx, File projectDir, Progress progress) throws Exception {
         if (!isSupported()) throw new Exception("本机编译原生 APK 需要 Android 8.0（API 26）及以上系统，当前系统版本较低。");
         if (progress != null) progress.onStep("正在准备本地编译环境…");
         File androidJar = ensureAndroidJar(ctx);
@@ -82,23 +91,31 @@ public class LocalApkBuilder {
 
         // 1. 读取 apk.json
         File specFile = findSpecFile(projectDir);
-        JSONObject spec = new JSONObject();
-        if (specFile != null) spec = new JSONObject(readFile(specFile));
+        JSONObject spec = parseSpecLenient(specFile);
+
+        // 2. 收集 Java 源文件（先收集，便于 apk.json 缺失/损坏时从源码推导包名）
+        File srcRoot = new File(projectDir, "src");
+        List<File> javaFiles = new ArrayList<File>();
+        collectJava(srcRoot.isDirectory() ? srcRoot : projectDir, javaFiles, projectDir);
+        java.util.Collections.sort(javaFiles);
+        if (javaFiles.isEmpty()) throw new Exception("项目里没有找到 .java 源文件（应放在 src/ 目录下），无法编译原生 APK。");
         String pkg = spec.optString("packageName", "").trim().toLowerCase(Locale.US);
         if (pkg.isEmpty()) pkg = spec.optString("package", "").trim().toLowerCase(Locale.US);
-        if (pkg.isEmpty() || !pkg.matches("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+")) pkg = "com.aicouncil.app" + Math.abs(spec.optString("appName", "").hashCode() % 100000);
+        if (pkg.isEmpty() || !pkg.matches("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+")) {
+            String srcPkg = "";
+            for (File jf : javaFiles) {
+                Matcher m0 = PKG_PAT.matcher(readFile(jf));
+                if (m0.find()) { srcPkg = m0.group(1); break; }
+            }
+            if (srcPkg.matches("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+")) pkg = srcPkg;
+            else pkg = "com.aicouncil.app" + Math.abs(spec.optString("appName", "").hashCode() % 100000);
+        }
         String appName = spec.optString("appName", "我的原生应用").trim();
         if (appName.isEmpty()) appName = "我的原生应用";
         int minSdk = Math.max(24, spec.optInt("minSdk", 24));
         int targetSdk = Math.max(minSdk, spec.optInt("targetSdk", 28));
         int versionCode = Math.max(1, spec.optInt("versionCode", 1));
         String versionName = spec.optString("versionName", "1.0").trim();
-
-        // 2. 收集 Java 源文件
-        File srcRoot = new File(projectDir, "src");
-        List<File> javaFiles = new ArrayList<File>();
-        collectJava(srcRoot.isDirectory() ? srcRoot : projectDir, javaFiles, projectDir);
-        if (javaFiles.isEmpty()) throw new Exception("项目里没有找到 .java 源文件（应放在 src/ 目录下），无法编译原生 APK。");
 
         // 收集 Activity 与 mainActivity
         List<String[]> actClasses = new ArrayList<String[]>(); // [fullClassName, shortClassName]
@@ -126,6 +143,7 @@ public class LocalApkBuilder {
         deleteRec(workRoot);
         //noinspection ResultOfMethodCallIgnored
         workRoot.mkdirs();
+        try {
         File clsDir = new File(workRoot, "classes");
         //noinspection ResultOfMethodCallIgnored
         clsDir.mkdirs();
@@ -210,10 +228,28 @@ public class LocalApkBuilder {
         fos.write(signed);
         fos.close();
 
-        deleteRec(workRoot);
         Result r = new Result();
         r.apkFile = outApk; r.appName = appName; r.packageName = pkg; r.javaCount = javaFiles.size(); r.size = outApk.length();
         return r;
+        } finally {
+            // 无论编译成功或失败，都清理 .apkbuild 缓存目录，避免污染文件列表与导出 ZIP
+            try { deleteRec(workRoot); } catch (Exception ignored) { }
+        }
+    }
+
+    private static JSONObject parseSpecLenient(File specFile) {
+        if (specFile == null || !specFile.isFile()) return new JSONObject();
+        try {
+            String raw = readFile(specFile).replace("\uFEFF", "").trim();
+            if (raw.startsWith("```")) raw = raw.replaceAll("(?m)^```[^\\n]*", "").trim();
+            StringBuilder sb = new StringBuilder();
+            for (String ln : raw.split("\\n")) {
+                if (!ln.trim().startsWith("//")) sb.append(ln).append('\n');
+            }
+            return new JSONObject(sb.toString().trim());
+        } catch (Exception e) {
+            return new JSONObject();
+        }
     }
 
     private static byte[] buildManifest(String pkg, String appName, int vc, String vn, int minSdk, int targetSdk, String mainFull, JSONObject spec, List<String[]> actClasses) {
@@ -302,19 +338,25 @@ public class LocalApkBuilder {
     private static File findSpecFile(File projectDir) {
         File direct = new File(projectDir, "apk.json");
         if (direct.isFile()) return direct;
-        List<File> found = new ArrayList<File>();
-        findNamed(projectDir, "apk.json", found);
-        return found.isEmpty() ? null : found.get(0);
+        File[] top = projectDir.listFiles();
+        if (top != null) {
+            for (File f : top) if (f.isFile() && f.getName().equalsIgnoreCase("apk.json")) return f;
+        }
+        return findNamed(projectDir);
     }
 
-    private static void findNamed(File dir, String name, List<File> out) {
+    private static File findNamed(File dir) {
         File[] fs = dir.listFiles();
-        if (fs == null) return;
+        if (fs == null) return null;
         for (File f : fs) {
             if (f.getName().startsWith(".")) continue;
-            if (f.isDirectory()) findNamed(f, name, out);
-            else if (name.equals(f.getName())) out.add(f);
+            if (f.isFile() && f.getName().equalsIgnoreCase("apk.json")) return f;
+            if (f.isDirectory()) {
+                File r = findNamed(f);
+                if (r != null) return r;
+            }
         }
+        return null;
     }
 
     private static void collectJava(File dir, List<File> out, File root) {

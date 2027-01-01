@@ -32,7 +32,7 @@ public class PdfReport {
         // 每页回调：begin/end 成对
         List<String> flat = new ArrayList<String>();
         flat.add("H0|" + title);
-        flat.add("M|AI 议事厅 · 多模型圆桌协作产出");
+        flat.add("M|智创聚核 · 多模型圆桌协作产出");
         flat.add("M|生成时间：" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA).format(new java.util.Date()));
         for (String sec : sections) {
             if (sec == null) continue;
@@ -81,7 +81,7 @@ public class PdfReport {
     }
 
     private static void drawFooter(Canvas c, Paint p, int pageNum, int w, int h) {
-        c.drawText("第 " + pageNum + " 页 · AI 议事厅", w / 2f - 32, h - 24, p);
+        c.drawText("第 " + pageNum + " 页 · 智创聚核", w / 2f - 32, h - 24, p);
     }
 
     private static List<String> wrap(String s, Paint p, float maxW) {

@@ -260,6 +260,7 @@ public class FileStore {
         File[] fs = dir.listFiles();
         if (fs == null) return;
         for (File f : fs) {
+            if (f.getName().startsWith(".")) continue;
             if (f.isDirectory()) {
                 collect(f, prefix + f.getName() + "/", out);
             } else {
@@ -306,6 +307,7 @@ public class FileStore {
         File[] fs = dir.listFiles();
         if (fs == null) return;
         for (File f : fs) {
+            if (f.getName().startsWith(".")) continue;
             if (f.isDirectory()) {
                 zipDir(baseDir, f, zos);
             } else {

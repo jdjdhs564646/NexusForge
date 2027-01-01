@@ -12,13 +12,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Prepare Android SDK
+      - name: Setup Python & Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
-          ls $ANDROID_HOME/platforms/android-34/android.jar || (yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0")
-      - name: Build APK
+          python3 --version
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: Build APK (aapt2 + javac + d8 + zipalign + apksigner)
         run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: AI-Council-APK
-          path: ../AI议事厅-v2.1.apk
+          name: ZhiChuangJuHe-APK
+          path: dist/智创聚核.apk

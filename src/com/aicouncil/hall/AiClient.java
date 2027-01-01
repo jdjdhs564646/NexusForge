@@ -95,7 +95,7 @@ public class AiClient {
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         conn.setRequestProperty("Accept", "text/event-stream, application/json");
         conn.setRequestProperty("Accept-Encoding", "identity");
-        conn.setRequestProperty("User-Agent", "AICouncil/1.0 (Android)");
+        conn.setRequestProperty("User-Agent", "ZhiChuangJuHe/2.2 (Android)");
         if (headers != null) {
             for (Map.Entry<String, String> e : headers.entrySet()) {
                 if (e.getKey() != null && e.getValue() != null) conn.setRequestProperty(e.getKey(), e.getValue());
@@ -123,7 +123,8 @@ public class AiClient {
             streamSse(h, in, protocol, cb);
         } else {
             String all = readAll(in);
-            if (all.contains("data:")) {
+            String trimmedAll = all.trim();
+            if (trimmedAll.startsWith("data:") || trimmedAll.contains("\ndata:")) {
                 streamSseText(h, all, protocol, cb);
             } else {
                 handleWhole(all, protocol, cb);
@@ -282,6 +283,14 @@ public class AiClient {
     private static void finishSse(Handle h, SseState st, Callback cb) {
         if (h.aborted) { cb.onError("已停止", true); return; }
         if (st.fatal) { cb.onError(st.error == null ? "接口返回错误" : st.error, false); return; }
+        if (st.full.length() == 0 && st.think.length() == 0) {
+            cb.onError("接口流式返回为空（未收到任何文本内容，请检查模型名或更换接口）", false);
+            return;
+        }
+        if (st.full.length() == 0 && st.think.length() > 0) {
+            cb.onError("模型只输出了思考过程而未输出正文（可能 max_tokens 过小），请调大 maxTokens 或重试", false);
+            return;
+        }
         cb.onDelta(st.full.toString());
         if (st.think.length() > 0) cb.onThink(st.think.toString());
         cb.onDone(st.full.toString(), st.think.toString(), st.finish);
@@ -384,7 +393,24 @@ public class AiClient {
         if (extraHeaders != null) for (Map.Entry<String, String> en : extraHeaders.entrySet()) c.setRequestProperty(en.getKey(), en.getValue());
         int code = c.getResponseCode();
         String body = code >= 200 && code < 300 ? readAll(c.getInputStream()) : readAll(c.getErrorStream());
-        if (code < 200 || code >= 300) throw new IOException(buildHttpError(code, body));
+        if (code < 200 || code >= 300) {
+            if (endpoint != null && (endpoint.contains(":11434") || endpoint.contains("/api"))) {
+                String base = endpoint.trim().replaceAll("/api.*$", "");
+                HttpURLConnection oc = (HttpURLConnection) new URL(base + "/api/tags").openConnection();
+                oc.setConnectTimeout(10000); oc.setReadTimeout(15000);
+                if (oc.getResponseCode() == 200) {
+                    JSONObject oj = new JSONObject(readAll(oc.getInputStream()));
+                    List<String> ol = new ArrayList<String>();
+                    JSONArray arr = oj.optJSONArray("models");
+                    if (arr != null) for (int i = 0; i < arr.length(); i++) {
+                        String n = arr.optJSONObject(i) != null ? arr.optJSONObject(i).optString("name", "") : "";
+                        if (!n.isEmpty()) ol.add(n);
+                    }
+                    if (!ol.isEmpty()) return ol;
+                }
+            }
+            throw new IOException(buildHttpError(code, body));
+        }
         List<String> out = new ArrayList<String>();
         JSONObject j = new JSONObject(body);
         JSONArray data = j.optJSONArray("data");

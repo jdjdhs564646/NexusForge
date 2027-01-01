@@ -366,7 +366,7 @@ public class SettingsScreen extends Screen {
         TextView pullBtn = Ui.tv(act, "↻ 从接口自动拉取模型列表", 12, Ui.ACCENT, false);
         pullBtn.setPadding(0, Ui.dp(8), 0, 0);
         pullBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { pullModelsInto(urlEt.getText().toString(), keyEt.getText().toString(), protocol[0], modelEt); }
+            @Override public void onClick(View v) { pullModelsInto(urlEt.getText().toString(), keyEt.getText().toString(), protocol[0], modelEt, false); }
         });
         form.addView(pullBtn);
 
@@ -588,7 +588,7 @@ public class SettingsScreen extends Screen {
         PluginUi.handleActivityResult(act, requestCode, resultCode, data);
     }
 
-    private void pullModelsInto(final String endpoint, final String key, final String protocol, final EditText target) {
+    private void pullModelsInto(final String endpoint, final String key, final String protocol, final EditText target, final boolean multiSelect) {
         if (endpoint == null || endpoint.trim().isEmpty()) { act.toast("请先填写接口地址"); return; }
         act.toast("正在拉取模型列表…");
         new Thread(new Runnable() {
@@ -597,15 +597,36 @@ public class SettingsScreen extends Screen {
                     final List<String> models = AiClient.fetchRemoteModels(endpoint.trim(), key.trim(), protocol, null);
                     act.ui.post(new Runnable() {
                         @Override public void run() {
-                            final String[] arr = models.toArray(new String[0]);
-                            new android.app.AlertDialog.Builder(act)
-                                    .setTitle("选择要使用的模型（共 " + arr.length + " 个）")
-                                    .setItems(arr, new android.content.DialogInterface.OnClickListener() {
-                                        @Override public void onClick(android.content.DialogInterface d, int which) {
-                                            if (target.getMaxLines() > 1) target.setText(joinModels(arr));
-                                            else target.setText(arr[which]);
-                                        }
-                                    }).show();
+                            try {
+                                final String[] arr = models.toArray(new String[0]);
+                                if (multiSelect) {
+                                    final boolean[] checked = new boolean[arr.length];
+                                    List<String> curList = Config.splitModels(target.getText().toString());
+                                    for (int i = 0; i < arr.length; i++) checked[i] = curList.contains(arr[i]);
+                                    new android.app.AlertDialog.Builder(act)
+                                            .setTitle("勾选要启用的模型（可多选）")
+                                            .setMultiChoiceItems(arr, checked, new android.content.DialogInterface.OnMultiChoiceClickListener() {
+                                                @Override public void onClick(android.content.DialogInterface d, int which, boolean isChecked) { checked[which] = isChecked; }
+                                            })
+                                            .setPositiveButton("确定", new android.content.DialogInterface.OnClickListener() {
+                                                @Override public void onClick(android.content.DialogInterface d, int w) {
+                                                    List<String> merged = new ArrayList<String>(Config.splitModels(target.getText().toString()));
+                                                    for (int i = 0; i < arr.length; i++) if (checked[i] && !merged.contains(arr[i])) merged.add(arr[i]);
+                                                    target.setText(joinModels(merged.toArray(new String[0])));
+                                                }
+                                            })
+                                            .setNegativeButton("取消", null)
+                                            .show();
+                                } else {
+                                    new android.app.AlertDialog.Builder(act)
+                                            .setTitle("选择要使用的模型（共 " + arr.length + " 个）")
+                                            .setItems(arr, new android.content.DialogInterface.OnClickListener() {
+                                                @Override public void onClick(android.content.DialogInterface d, int which) { target.setText(arr[which]); }
+                                            }).show();
+                                }
+                            } catch (Exception e) {
+                                act.toast("弹窗展示失败，请手动输入模型 ID");
+                            }
                         }
                     });
                 } catch (final Exception e) {
@@ -687,7 +708,7 @@ public class SettingsScreen extends Screen {
             @Override public void onClick(View v) {
                 String rawUrl = urlEt.getText().toString().trim();
                 if (rawUrl.isEmpty()) { act.toast("先填接口地址"); return; }
-                pullModelsInto(rawUrl, keyEt.getText().toString(), p.protocol, modelsEt);
+                pullModelsInto(rawUrl, keyEt.getText().toString(), p.protocol, modelsEt, true);
             }
         });
         form.addView(pullBtn);
@@ -897,8 +918,8 @@ public class SettingsScreen extends Screen {
     // ----------------------- 关于 -----------------------
 
     private void buildAboutSection() {
-        LinearLayout card = sectionCard("关于", null);
-        card.addView(Ui.tv(act, "AI 议事厅 v1.0\n· 纯原生 Android 应用：界面 100% 原生 View（LinearLayout / TextView / EditText / ScrollView），不含 WebView、不加载任何网页。\n· 网络：HttpURLConnection 原生流式请求（SSE），支持 OpenAI 兼容与 Anthropic Messages 协议。\n· 文件：保存在应用私有外部存储目录，可预览、通过系统文件选择器导出文件夹或分享 ZIP。\n· 当前存储目录：" + act.store.baseDir().getAbsolutePath(), 12, Ui.MUTED, false));
+        LinearLayout card = sectionCard("关于智创聚核", "开源项目 · 由 AI 设计编写");
+        card.addView(Ui.tv(act, "智创聚核 v2.2\n· 纯原生 Android 应用：界面 100% 原生 View，不含 WebView、不加载网页。\n· 多模型圆桌讨论 + 自定义模型接口 + 插件系统 + 手机本地编译原生 APK（ECJ + D8 + v2 签名）。\n· 灵动按键与系统跟随配色（支持 Material You 动态取色）。\n· AI 创作声明：本项目架构、代码与文档由 AI 助手（豆包）独立设计编写，人类提出创意需求与验收标准，已在 GitHub 开源（MIT License）。\n· 当前存储目录：" + act.store.baseDir().getAbsolutePath(), 12, Ui.MUTED, false));
     }
 
     // ----------------------- 小工具 -----------------------
