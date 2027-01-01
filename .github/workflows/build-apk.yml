@@ -1,0 +1,24 @@
+name: Build Native APK
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          ls $ANDROID_HOME/platforms/android-34/android.jar || (yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0")
+      - name: Build APK
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-Council-APK
+          path: ../AI议事厅-v2.1.apk
