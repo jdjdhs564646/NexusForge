@@ -17,6 +17,8 @@
   <a href="https://github.com/jdjdhs564646/NexusForge/releases">查看全部历史版本与源码压缩包（GitHub Releases）</a>
 </p>
 
+> 🌐 **手机下载页**：https://jdjdhs564646.github.io/NexusForge/ （扫码即可打开）
+
 > 💡 **安卓手机直接装**：点上方绿色按钮即可直接下载 `NexusForge-v2.6.apk`（无需电脑、无需安装 Android Studio）。安装后打开 App 即可开始多 AI 讨论；也支持填写你自己的 OpenAI / Claude / DeepSeek 等模型接口，或连接同一 Wi-Fi 电脑上的 Ollama / LM Studio。
 
 ## 📸 界面预览
