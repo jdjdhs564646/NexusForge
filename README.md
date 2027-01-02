@@ -3,21 +3,20 @@
 [![Build Native APK](https://github.com/jdjdhs564646/NexusForge/actions/workflows/build-apk.yml/badge.svg)](https://github.com/jdjdhs564646/NexusForge/actions/workflows/build-apk.yml)
 [![Release](https://img.shields.io/github/v/release/jdjdhs564646/NexusForge?label=%E5%AE%89%E8%A3%85%E5%8C%85)](https://github.com/jdjdhs564646/NexusForge/releases)
 [![Platform](https://img.shields.io/badge/Android-8.0%2B-brightgreen)](#)
-[![AI Authored](https://img.shields.io/badge/Code-AI%20Authored%20by%20Doubao-8A2BE2)](#-ai-创作声明)
+[![AI Co-developed](https://img.shields.io/badge/AI%20Co--Developed-ChatGPT%20%2B%20Doubao-6D5DFB)](AI-AUTHORSHIP.md)
+[![Security Review](https://img.shields.io/badge/Security-Review%20Notes-orange)](SECURITY.md)
 
-> **NexusForge (智创聚核)**: A pure-native (non-WebView) Android multi-AI council app that debates, collaborates, writes files and compiles real native APKs locally on-device via a plugin system. 100% AI-authored code, human-directed.
+> **NexusForge (智创聚核)**: A pure-native (non-WebView) Android multi-AI council app that debates, collaborates, writes files and compiles real native APKs locally on-device via a plugin system. AI-assisted development, human-directed.
 
-> 🤖 **AI 创作声明**：本项目是一个**由 AI 生成代码的开源项目**——应用架构、Java 源码、本地 APK 编译引擎、插件系统与文档均**由 AI 助手（豆包）独立设计编写**，人类负责提出创意需求、选择名称与图标并验收。代码基于 MIT 开源协议授权。详见 [AI-AUTHORSHIP.md](AI-AUTHORSHIP.md)。
+> 🤖 **AI 协作声明**：本项目由开发者主导，豆包参与 v2.6 主体开发，ChatGPT 从 v2.7 迭代开始参与源码审查与维护优化。开发者负责最终决策、测试和发布。详见 [AI-AUTHORSHIP.md](AI-AUTHORSHIP.md)。
 
 <p align="center">
-  <a href="https://github.com/jdjdhs564646/NexusForge/releases/download/v2.6/NexusForge-v2.6.apk">
-    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E7%82%B9%E5%87%BB%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD%20APK%EF%BC%88v2.6%20%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%89-059669?style=for-the-badge&logo=android&logoColor=white" alt="一键下载 APK v2.6" height="46">
+  <a href="https://github.com/jdjdhs564646/NexusForge/releases/download/v2.9/NexusForge-v2.9.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E7%82%B9%E5%87%BB%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD%20APK%EF%BC%88v2.9%20%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%89-059669?style=for-the-badge&logo=android&logoColor=white" alt="一键下载 APK v2.6" height="46">
   </a>
   <br/>
   <a href="https://github.com/jdjdhs564646/NexusForge/releases">查看全部历史版本与源码压缩包（GitHub Releases）</a>
 </p>
-
-> 🌐 **手机下载页**：https://jdjdhs564646.github.io/NexusForge/ （扫码即可打开）
 
 > 💡 **安卓手机直接装**：点上方绿色按钮即可直接下载 `NexusForge-v2.6.apk`（无需电脑、无需安装 Android Studio）。安装后打开 App 即可开始多 AI 讨论；也支持填写你自己的 OpenAI / Claude / DeepSeek 等模型接口，或连接同一 Wi-Fi 电脑上的 Ollama / LM Studio。
 
@@ -43,6 +42,15 @@
 
 ---
 
+
+## 🎨 v2.9 新特性：多媒体与创作插件包（在 ChatGPT 2.8 加密版基础上迭代）
+
+- **🎨 AI 绘画（免密钥）**：主持人给出画面描述（`@@@image:`），手机自动联网把描述画成图存入项目，支持一键查看与分享
+- **📰 一页纸网页汇报**：讨论总结自动排版成自包含 HTML 汇报卡片，可直接用浏览器打开或分享
+- **🔊 语音播报**：调用系统语音引擎离线朗读总结并合成 WAV 音频
+- **✍️ 短视频/小红书文案**：自动产出 30–60 秒口播脚本和带话题标签的种草文案
+- **🔐 继承 2.8 安全存储**：配置与 Key 使用 Android Keystore + AES-GCM 加密存入本地
+- 议事厅首页新增彩色「插件能力面板」，常用插件一键开关
 
 ## 🎨 v2.6 新特性：「石墨仪表台」全新界面
 
@@ -163,3 +171,11 @@ export ANDROID_HOME=/path/to/your/android-sdk
 
 ## License
 MIT License — 见 [LICENSE](LICENSE)。
+
+## v2.8 安全与协作维护说明
+
+- 项目标识更新为「ChatGPT + 豆包共同参与开发」，并明确人类开发者负责最终决策、测试和发布。
+- Android 应用关闭系统自动备份，降低配置数据（包括模型 API Key）随设备备份外流的风险。
+- 配置文件改为 Android Keystore 保护的 AES-GCM 加密存储；首次读取旧版配置时自动迁移，迁移成功后删除旧明文配置项。此措施主要降低静态数据暴露风险，不能防止已被攻陷设备上的运行时读取。
+- 新增 `SECURITY.md`，记录当前源码审查发现、风险等级和发布前检查项。
+- 本版本不宣称已完成完整安全认证；请先阅读安全说明，再用于真实密钥或公开分发。

@@ -9,6 +9,9 @@ public class Plugin {
 
     public static final String TYPE_APK = "apk";
     public static final String TYPE_PDF = "pdf";
+    public static final String TYPE_IMAGE = "image";
+    public static final String TYPE_TTS = "tts";
+    public static final String TYPE_HTML = "html";
     public static final String TYPE_CUSTOM = "custom";
 
     public static Plugin fromJson(JSONObject o) {

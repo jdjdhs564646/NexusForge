@@ -6,6 +6,9 @@ import com.aicouncil.hall.apk.LocalApkBuilder;
 import com.aicouncil.hall.plugin.Plugin;
 import com.aicouncil.hall.plugin.PluginManager;
 import com.aicouncil.hall.plugin.PdfReport;
+import com.aicouncil.hall.plugin.ImageGen;
+import com.aicouncil.hall.plugin.HtmlCard;
+import com.aicouncil.hall.plugin.SpeechOut;
 import java.io.File;
 
 import org.json.JSONArray;
@@ -389,6 +392,122 @@ public class CouncilEngine {
             }
         }
         if (hasPlugin(s, Plugin.TYPE_APK)) runApkBuildFlow(s);
+        if (aborted) return;
+        if (hasPlugin(s, Plugin.TYPE_HTML)) runHtmlCardPlugin(s);
+        if (aborted) return;
+        if (hasPlugin(s, Plugin.TYPE_IMAGE)) runImagePlugin(s);
+        if (aborted) return;
+        if (hasPlugin(s, Plugin.TYPE_TTS)) runTtsPlugin(s);
+    }
+
+    // ======================= 生成类插件：网页卡片 / AI 绘画 / 语音播报 =======================
+
+    private static final Pattern IMG_LINE = Pattern.compile("^[@＠]{1,4}\\s*image\\s*[:：]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TTS_LINE = Pattern.compile("^[@＠]{1,4}\\s*(?:speech|tts|voice|read)\\s*[:：]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
+
+    /** 从主持人文本里解析 @@@image / @@@speech 这类行指令 */
+    private static List<String> parseDirectives(String text, Pattern pat, int max) {
+        List<String> out = new ArrayList<String>();
+        if (text == null) return out;
+        for (String raw : text.replace("\r", "\n").split("\n")) {
+            String line = raw.trim();
+            if (line.isEmpty()) continue;
+            Matcher m = pat.matcher(line);
+            if (m.matches()) {
+                String v = m.group(1).trim();
+                if (v.length() > 1 && !out.contains(v)) out.add(v);
+                if (out.size() >= max) break;
+            }
+        }
+        return out;
+    }
+
+    /** 汇总"主持人可见的原始全文"（不截断指令行） */
+    private String hostRawText(Session s) {
+        Block hb = findBlock(s, BLK_HOST);
+        if (hb != null && hb.speech != null && hb.speech.text != null) return hb.speech.text;
+        return "";
+    }
+
+    private void runHtmlCardPlugin(Session s) {
+        try {
+            addStage(s, "插件执行 · 一页纸网页汇报", "正在把主持人总结排版成网页汇报卡片…");
+            String digest = hostDigest(s, 30000);
+            if (digest == null || digest.trim().isEmpty()) digest = buildMemo(s);
+            String html = HtmlCard.build(shortTitle(s.topic, 40),
+                    s.members.size() + " 位议员 · " + s.rounds + " 轮讨论 · " + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).format(new Date()),
+                    digest, "智创聚核 · 多模型圆桌协作产出");
+            store.saveFile(s.projectId, "汇报卡片.html", html);
+            File f = new File(store.projectDir(s.projectId), "汇报卡片.html");
+            addArtifact(s, "html", "网页汇报卡片已生成", "汇报卡片.html · " + FileStore.humanSize(f.length()) + " · 点击用浏览器打开", "汇报卡片.html");
+        } catch (Throwable t) {
+            addArtifact(s, "warn", "网页卡片未生成", shortTitle(String.valueOf(t.getMessage()), 80), "");
+        }
+    }
+
+    private void runImagePlugin(Session s) {
+        List<String> prompts = parseDirectives(hostRawText(s), IMG_LINE, 3);
+        if (prompts.isEmpty()) return;
+        addStage(s, "插件执行 · AI 绘画", "正在把主持人给出的画面描述一张张画出来…");
+        final File projDir;
+        try { projDir = store.projectDir(s.projectId); } catch (Exception e) { return; }
+        File imgDir = new File(projDir, "images");
+        if (!imgDir.exists()) imgDir.mkdirs();
+        for (int i = 0; i < prompts.size(); i++) {
+            if (aborted) return;
+            final String p = prompts.get(i);
+            Block ab = new Block();
+            ab.kind = BLK_ARTIFACT; ab.projectId = s.projectId; ab.statusKey = "building";
+            ab.title = "正在绘制第 " + (i + 1) + " 张图…";
+            ab.sub = shortTitle(p, 36);
+            synchronized (s.blocks) { s.blocks.add(ab); }
+            notifyBlockAdded(ab);
+            try {
+                byte[] data = ImageGen.generate(p, 1024, 1024, System.currentTimeMillis() + i * 7919L);
+                String rel = "images/pic-" + (i + 1) + ".jpg";
+                File out = new File(projDir, rel);
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                fos.write(data); fos.close();
+                ab.statusKey = "image";
+                ab.title = "AI 绘画完成 · 图片 " + (i + 1);
+                ab.sub = shortTitle(p, 34) + " · " + FileStore.humanSize(out.length())
+                        + (i == 0 ? " · 其余 " + Math.max(0, prompts.size() - 1) + " 张见下方" : "");
+                ab.path = rel;
+                notifyBlockUpdated(ab);
+            } catch (Throwable t) {
+                ab.statusKey = "warn";
+                ab.title = "AI 绘画未成功";
+                ab.sub = shortTitle(p, 24) + " · " + shortTitle(String.valueOf(t.getMessage()), 60);
+                notifyBlockUpdated(ab);
+            }
+        }
+    }
+
+    private void runTtsPlugin(Session s) {
+        String raw = hostRawText(s);
+        List<String> dirs = parseDirectives(raw, TTS_LINE, 1);
+        String text = dirs.isEmpty() ? hostDigest(s, 1800) : dirs.get(0);
+        if (text == null || text.trim().isEmpty()) return;
+        addStage(s, "插件执行 · 语音播报", "正在用系统语音引擎把总结朗读并合成成音频…");
+        Block ab = new Block();
+        ab.kind = BLK_ARTIFACT; ab.projectId = s.projectId; ab.statusKey = "building";
+        ab.title = "正在合成语音播报…"; ab.sub = "调用系统 TextToSpeech 引擎";
+        synchronized (s.blocks) { s.blocks.add(ab); }
+        notifyBlockAdded(ab);
+        try {
+            File out = new File(store.projectDir(s.projectId), "语音播报.wav");
+            SpeechOut.write(appCtx, text, out);
+            ab.statusKey = "audio";
+            ab.title = "语音播报已生成";
+            ab.sub = "语音播报.wav · " + FileStore.humanSize(out.length()) + " · 点击播放";
+            ab.path = "语音播报.wav";
+            notifyBlockUpdated(ab);
+        } catch (Throwable t) {
+            ab.statusKey = "warn";
+            ab.title = "语音播报未生成";
+            ab.sub = shortTitle(String.valueOf(t.getMessage()), 80);
+            notifyBlockUpdated(ab);
+        }
     }
 
     private void runApkBuildFlow(Session s) {

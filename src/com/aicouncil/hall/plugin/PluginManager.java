@@ -186,6 +186,34 @@ public class PluginManager {
         deep.desc = "要求产出核心结论摘要、横向对比 CSV 表格、风险清单与决策建议书。";
         deep.prompt = "本场启用了「深度调研报告」插件：除了主报告外，规划中必须额外包含：① data/对比分析表.csv（结构化对比维度与数据）；② docs/风险与盲区清单.md（逐条列出风险、触发条件与对策）；③ docs/一页纸决策摘要.md（给决策者 3 分钟看懂的结论与行动建议）。";
         l.add(deep);
+
+        Plugin img = new Plugin();
+        img.id = "builtin_image"; img.name = "AI 绘画 · 一句话出图"; img.type = Plugin.TYPE_IMAGE;
+        img.color = "#FF8A4C"; img.builtin = true; img.enabled = true;
+        img.desc = "讨论结束后，主持人给出画面描述，手机自动联网把描述渲染成图片并存入项目，可预览与分享（免密钥）。";
+        img.prompt = "本场启用了「AI 绘画」插件：讨论收尾时，主持人要在总结正文的最后另起行，给出 1~3 条配图指令，每行一条，格式严格为：\n@@@image: 画面描述\n要求：\n1. 描述具体可画——主体、场景、构图、光线、风格、色彩（例如「清晨的社区咖啡店门头，原木招牌与绿植，暖色阳光，手绘插画风格」），不要写尺寸/参数/模型名。\n2. 每条不超过 80 字，最多 3 条，用简体中文。\n3. @@@image 这些行只给程序读取，不要在正文里解释这个格式。";
+        l.add(img);
+
+        Plugin web = new Plugin();
+        web.id = "builtin_webcard"; web.name = "一页纸网页汇报"; web.type = Plugin.TYPE_HTML;
+        web.color = "#B6E018"; web.builtin = true; web.enabled = true;
+        web.desc = "把主持人的最终总结自动排版成一张深色风格的网页汇报卡片（.html），可直接用浏览器打开或分享。";
+        web.prompt = "本场启用了「一页纸网页汇报」插件：主持人的总结正文会被排版成网页卡片，请用清晰的 Markdown 结构书写——二级标题（##）分章节、要点用列表（- 开头）、关键结论加粗，避免大段流水账。";
+        l.add(web);
+
+        Plugin tts = new Plugin();
+        tts.id = "builtin_tts"; tts.name = "语音播报"; tts.type = Plugin.TYPE_TTS;
+        tts.color = "#3FC5E8"; tts.builtin = true; tts.enabled = false;
+        tts.desc = "用手机自带语音引擎把主持人总结朗读并合成成一段音频文件（离线可用），可在项目里播放或分享。";
+        tts.prompt = "本场启用了「语音播报」插件：主持人总结会被系统语音引擎朗读，请把总结写得口语、顺畅、少符号。如果需要指定朗读文本，可在最后另起一行写：\n@@@speech: 要朗读的一段话（150 字以内）";
+        l.add(tts);
+
+        Plugin xhs = new Plugin();
+        xhs.id = "builtin_shortcopy"; xhs.name = "短视频/小红书文案"; xhs.type = Plugin.TYPE_CUSTOM;
+        xhs.color = "#E8A33D"; xhs.builtin = true; xhs.enabled = false;
+        xhs.desc = "在交付文件里额外产出短视频口播脚本与小红书种草文案（含标题、正文、话题标签）。";
+        xhs.prompt = "本场启用了「短视频/小红书文案」插件：规划中必须额外包含两个文件——① docs/短视频口播脚本.md（30~60 秒，前 3 秒钩子 + 分镜要点 + 口播逐字稿）；② docs/小红书文案.md（3 个备选标题、正文、5~8 个话题标签）。";
+        l.add(xhs);
         return l;
     }
 }

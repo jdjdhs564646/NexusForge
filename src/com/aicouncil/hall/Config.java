@@ -2,6 +2,14 @@ package com.aicouncil.hall;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Base64;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -16,7 +24,10 @@ import java.util.Locale;
 public class Config {
 
     private static final String SP = "aicouncil";
-    private static final String KEY = "cfg_v1";
+    private static final String KEY = "cfg_v1"; // legacy plaintext key; retained only for one-time migration
+    private static final String ENCRYPTED_KEY = "cfg_v2_enc";
+    private static final String KEYSTORE_ALIAS = "NexusForge.Config.AES.GCM";
+    private static final int GCM_TAG_BITS = 128;
 
     private SharedPreferences sp;
 
@@ -35,8 +46,21 @@ public class Config {
     public static Config load(Context ctx) {
         Config c = new Config();
         c.sp = ctx.getApplicationContext().getSharedPreferences(SP, Context.MODE_PRIVATE);
-        String raw = c.sp.getString(KEY, null);
+        String raw = null;
+        String encrypted = c.sp.getString(ENCRYPTED_KEY, null);
+        if (encrypted != null) {
+            try {
+                raw = decryptConfig(encrypted);
+            } catch (Exception ignored) {
+                // Do not silently overwrite an unreadable encrypted configuration.
+                // Keep the object at safe defaults and leave stored bytes intact.
+                return c;
+            }
+        } else {
+            raw = c.sp.getString(KEY, null);
+        }
         if (raw != null) {
+            boolean parsedOk = false;
             try {
                 JSONObject j = new JSONObject(raw);
                 JSONObject pv = j.optJSONObject("providers");
@@ -53,7 +77,11 @@ public class Config {
                 c.rounds = j.optInt("rounds", 2);
                 c.parallel = Math.max(1, Math.min(4, j.optInt("parallel", 2)));
                 c.compatMode = j.optBoolean("compatMode", true);
+                parsedOk = true;
             } catch (Exception ignored) { }
+            // One-time migration: only migrate valid legacy JSON. Never overwrite
+            // malformed legacy data with defaults during recovery.
+            if (encrypted == null && parsedOk) c.save();
         }
         return c;
     }
@@ -71,9 +99,51 @@ public class Config {
             j.put("rounds", rounds);
             j.put("parallel", parallel);
             j.put("compatMode", compatMode);
-            sp.edit().putString(KEY, j.toString()).apply();
+            String sealed = encryptConfig(j.toString());
+            sp.edit().putString(ENCRYPTED_KEY, sealed).remove(KEY).apply();
             revision++;
-        } catch (Exception ignored) { }
+        } catch (Exception e) {
+            android.util.Log.e("NexusForge.Config", "配置加密保存失败", e);
+        }
+    }
+
+    private static String encryptConfig(String plain) throws Exception {
+        SecretKey key = getOrCreateConfigKey();
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        byte[] iv = cipher.getIV();
+        byte[] ciphertext = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+        return Base64.encodeToString(iv, Base64.NO_WRAP) + ":" +
+                Base64.encodeToString(ciphertext, Base64.NO_WRAP);
+    }
+
+    private static String decryptConfig(String sealed) throws Exception {
+        int split = sealed.indexOf(':');
+        if (split <= 0 || split == sealed.length() - 1) throw new IllegalArgumentException("配置密文格式无效");
+        byte[] iv = Base64.decode(sealed.substring(0, split), Base64.NO_WRAP);
+        byte[] ciphertext = Base64.decode(sealed.substring(split + 1), Base64.NO_WRAP);
+        if (iv.length != 12) throw new IllegalArgumentException("GCM IV 长度无效");
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, getOrCreateConfigKey(), new GCMParameterSpec(GCM_TAG_BITS, iv));
+        return new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8);
+    }
+
+    private static SecretKey getOrCreateConfigKey() throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        java.security.Key existing = ks.getKey(KEYSTORE_ALIAS, null);
+        if (existing instanceof SecretKey) return (SecretKey) existing;
+        KeyGenerator generator = KeyGenerator.getInstance("AES", "AndroidKeyStore");
+        android.security.keystore.KeyGenParameterSpec spec =
+                new android.security.keystore.KeyGenParameterSpec.Builder(KEYSTORE_ALIAS,
+                        android.security.keystore.KeyProperties.PURPOSE_ENCRYPT |
+                        android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                        .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                        .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                        .setRandomizedEncryptionRequired(true)
+                        .build();
+        generator.init(spec);
+        return generator.generateKey();
     }
 
     // ---------------- 服务商 ----------------

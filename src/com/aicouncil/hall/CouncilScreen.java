@@ -197,6 +197,46 @@ public class CouncilScreen extends Screen {
         card.addView(phs, phlp);
         renderPluginChips();
 
+        // 插件能力面板：彩色大卡 + 一句话说明，让插件一眼可见
+        LinearLayout pnl = Ui.vbox(a);
+        pnl.setPadding(Ui.dp(14), Ui.dp(14), Ui.dp(14), Ui.dp(14));
+        pnl.setBackground(Ui.gradRipple(0xFF232B1A, 0xFF1A221D, 14));
+        TextView ptitle = Ui.tv(a, "✨ 已挂载插件能力 · 点卡片可开关", 13.5f, Ui.TEXT, true);
+        pnl.addView(ptitle);
+        TextView psub = Ui.tv(a, "AI 绘画（免密钥联网出图）· 一页纸网页汇报卡 · 语音播报 · PDF · 原生 APK", 11.5f, 0xFFB6E018, false);
+        psub.setPadding(0, Ui.dp(4), 0, 0);
+        pnl.addView(psub);
+        LinearLayout quickPlugins = Ui.hbox(a);
+        String[][] qp = {{"builtin_image", "🎨 AI 绘画"}, {"builtin_webcard", "📰 汇报网页卡"}, {"builtin_tts", "🔊 语音播报"}};
+        for (int qi = 0; qi < qp.length; qi++) {
+            final String pidQ = qp[qi][0];
+            com.aicouncil.hall.plugin.PluginManager pmQ = new com.aicouncil.hall.plugin.PluginManager(a);
+            boolean onQ = pmQ.byId(pidQ) == null || pmQ.byId(pidQ).enabled;
+            TextView bQ = Ui.tv(a, (onQ ? "✓ " : "+ ") + qp[qi][1], 12.5f, onQ ? 0xFF141815 : Ui.TEXT, true);
+            bQ.setGravity(Gravity.CENTER);
+            bQ.setPadding(Ui.dp(10), Ui.dp(10), Ui.dp(10), Ui.dp(10));
+            bQ.setBackground(Ui.ripple(onQ ? 0xFFB6E018 : 0xFF2B342D, 10, 0x44B6E018));
+            bQ.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    com.aicouncil.hall.plugin.PluginManager m = new com.aicouncil.hall.plugin.PluginManager(act);
+                    com.aicouncil.hall.plugin.Plugin pl = m.byId(pidQ);
+                    if (pl != null) {
+                        m.setEnabled(pidQ, !pl.enabled);
+                        pickedPlugins.clear();
+                        for (com.aicouncil.hall.plugin.Plugin pp : m.all()) if (pp.enabled) pickedPlugins.add(pp.id);
+                    }
+                    act.recreate();
+                }
+            });
+            LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            ql.setMargins(qi == 0 ? 0 : Ui.dp(7), Ui.dp(10), 0, 0);
+            quickPlugins.addView(bQ, ql);
+        }
+        pnl.addView(quickPlugins);
+        LinearLayout.LayoutParams pnlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        pnlp.setMargins(0, Ui.dp(12), 0, 0);
+        card.addView(pnl, pnlp);
+
         startBtn = Ui.gradBtn(a, "开始议事  →");
         startBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { onStartClicked(); }
@@ -984,8 +1024,8 @@ public class CouncilScreen extends Screen {
             titleTv.setText(b.title == null ? "" : b.title);
             subTv.setText(b.sub == null ? "" : b.sub);
             String sk = b.statusKey == null ? "" : b.statusKey;
-            iconTv.setText("apk".equals(sk) ? "✓" : "error".equals(sk) ? "!" : "⚙");
-            iconTv.setTextColor("apk".equals(sk) ? Ui.GREEN : "error".equals(sk) ? Ui.RED : Ui.ACCENT);
+            iconTv.setText("apk".equals(sk) || "image".equals(sk) ? "✓" : ("warn".equals(sk) ? "!" : "error".equals(sk) ? "!" : "audio".equals(sk) ? "♪" : "html".equals(sk) ? "◈" : "⚙"));
+            iconTv.setTextColor("apk".equals(sk) || "image".equals(sk) || "audio".equals(sk) || "html".equals(sk) ? Ui.GREEN : ("warn".equals(sk) ? Ui.AMBER : "error".equals(sk) ? Ui.RED : Ui.ACCENT));
             card.setBackground(Ui.round(Ui.CARD, 20, "apk".equals(sk) ? Ui.alpha(Ui.GREEN, 150) : Ui.alpha(Ui.ACCENT2, 110), 1));
             actions.removeAllViews();
             Session sess = act.engine.session();
@@ -1012,6 +1052,51 @@ public class CouncilScreen extends Screen {
                     @Override public void onClick(View v) { act.openPath(pid, rel, "application/pdf"); }
                 });
                 actions.addView(open, Ui.lpw1());
+            } else if ("image".equals(sk) && b.path != null && pid != null) {
+                final String rel = b.path;
+                TextView open = Ui.primaryBtn(act, "查看图片");
+                open.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { openPreview(rel); }
+                });
+                TextView share = Ui.ghostBtn(act, "分享");
+                share.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        act.shareUri(FileShareProvider.uriFor(act, "projects", pid + "/" + rel), "image/jpeg", new File(rel).getName());
+                    }
+                });
+                actions.addView(open, Ui.lpw1());
+                LinearLayout.LayoutParams slp = Ui.lpw1(); slp.setMargins(Ui.dp(8), 0, 0, 0);
+                actions.addView(share, slp);
+            } else if ("audio".equals(sk) && b.path != null && pid != null) {
+                final String rel = b.path;
+                TextView open = Ui.primaryBtn(act, "播放语音");
+                open.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { act.openPath(pid, rel, "audio/wav"); }
+                });
+                TextView share = Ui.ghostBtn(act, "分享");
+                share.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        act.shareUri(FileShareProvider.uriFor(act, "projects", pid + "/" + rel), "audio/wav", new File(rel).getName());
+                    }
+                });
+                actions.addView(open, Ui.lpw1());
+                LinearLayout.LayoutParams slp = Ui.lpw1(); slp.setMargins(Ui.dp(8), 0, 0, 0);
+                actions.addView(share, slp);
+            } else if ("html".equals(sk) && b.path != null && pid != null) {
+                final String rel = b.path;
+                TextView open = Ui.primaryBtn(act, "用浏览器打开");
+                open.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { act.openPath(pid, rel, "text/html"); }
+                });
+                TextView share = Ui.ghostBtn(act, "分享");
+                share.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        act.shareUri(FileShareProvider.uriFor(act, "projects", pid + "/" + rel), "text/html", new File(rel).getName());
+                    }
+                });
+                actions.addView(open, Ui.lpw1());
+                LinearLayout.LayoutParams slp = Ui.lpw1(); slp.setMargins(Ui.dp(8), 0, 0, 0);
+                actions.addView(share, slp);
             } else if ("error".equals(sk) && (b.path == null || !b.path.endsWith(".pdf"))) {
                 TextView retry = Ui.ghostBtn(act, "重新编译源码生成 APK");
                 retry.setOnClickListener(new View.OnClickListener() {
